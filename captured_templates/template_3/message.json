@@ -1,0 +1,1219 @@
+{
+  "template_slot": 3,
+  "message_count": 1,
+  "media_group_id": null,
+  "messages": [
+    {
+      "raw_message": {
+        "message_id": 2139,
+        "date": "2026-11-06T09:44:34+00:00",
+        "chat": {
+          "id": 8964757049,
+          "type": "private",
+          "username": "Sglvc",
+          "first_name": "𝑽𝒂𝒄𝒖"
+        },
+        "from_user": {
+          "id": 8964757049,
+          "is_bot": false,
+          "first_name": "𝑽𝒂𝒄𝒖",
+          "username": "Sglvc",
+          "language_code": "ru",
+          "is_premium": true
+        },
+        "caption": "🌸НАЗВАНИЕ🤍Night with the Sound of Rain 🐇\n🌸🌸🌸🌸🌸🌸🌸🌸🌸\n❤️ ВЕРСИЯ🤍💕.💕\n🌓 ЯЗЫК🤍 Русский🇷🇺\n📁 ПЛАТФОРМА🤍 Android👍\n❔ТЕГИ 🤍#2Д #Новелла #Романтика #Дождь #Пиксель #Бар #БольшаяЖопа #БольшаГрудь #Свидание #БоьшиеФормы #Загадки\n﻿🌸СКРИНШОТЫ ИГРЫ🌸\n🌸🌸🌸🌸🌸🌸🌸🌸🌸\n💌👍☺️👍👍🙂☺️👍😍🫀\n🌸Игровой процесс очень прост, в нем вам каждый день приходится делать определенный выбор. Варианты, которые доступны перед вами, являются прямыми, и они имеют как хорошие, так и плохие последствия. Вы можете поговорить с ней, погладить ее по голове или применить к ней силу.🌸\n➡☺️🙂👍👍 ☺️👍☺️😍🖱️",
+        "caption_entities": [
+          {
+            "type": "custom_emoji",
+            "offset": 0,
+            "length": 2,
+            "custom_emoji_id": "5429396342172581114"
+          },
+          {
+            "type": "custom_emoji",
+            "offset": 10,
+            "length": 2,
+            "custom_emoji_id": "5357407540625840945"
+          },
+          {
+            "type": "custom_emoji",
+            "offset": 41,
+            "length": 2,
+            "custom_emoji_id": "5224619267936233506"
+          },
+          {
+            "type": "custom_emoji",
+            "offset": 44,
+            "length": 2,
+            "custom_emoji_id": "5269586570503032755"
+          },
+          {
+            "type": "custom_emoji",
+            "offset": 46,
+            "length": 2,
+            "custom_emoji_id": "5271732757070907504"
+          },
+          {
+            "type": "custom_emoji",
+            "offset": 48,
+            "length": 2,
+            "custom_emoji_id": "5269438260987332722"
+          },
+          {
+            "type": "custom_emoji",
+            "offset": 50,
+            "length": 2,
+            "custom_emoji_id": "5269586570503032755"
+          },
+          {
+            "type": "custom_emoji",
+            "offset": 52,
+            "length": 2,
+            "custom_emoji_id": "5271732757070907504"
+          },
+          {
+            "type": "custom_emoji",
+            "offset": 54,
+            "length": 2,
+            "custom_emoji_id": "5269438260987332722"
+          },
+          {
+            "type": "custom_emoji",
+            "offset": 56,
+            "length": 2,
+            "custom_emoji_id": "5269586570503032755"
+          },
+          {
+            "type": "custom_emoji",
+            "offset": 58,
+            "length": 2,
+            "custom_emoji_id": "5271732757070907504"
+          },
+          {
+            "type": "custom_emoji",
+            "offset": 60,
+            "length": 2,
+            "custom_emoji_id": "5269438260987332722"
+          },
+          {
+            "type": "blockquote",
+            "offset": 63,
+            "length": 63
+          },
+          {
+            "type": "custom_emoji",
+            "offset": 63,
+            "length": 2,
+            "custom_emoji_id": "5364223937192409878"
+          },
+          {
+            "type": "custom_emoji",
+            "offset": 72,
+            "length": 2,
+            "custom_emoji_id": "5357407540625840945"
+          },
+          {
+            "type": "custom_emoji",
+            "offset": 74,
+            "length": 2,
+            "custom_emoji_id": "5917775454198044921"
+          },
+          {
+            "type": "custom_emoji",
+            "offset": 77,
+            "length": 2,
+            "custom_emoji_id": "5918176831776760163"
+          },
+          {
+            "type": "custom_emoji",
+            "offset": 80,
+            "length": 2,
+            "custom_emoji_id": "5330059100145328891"
+          },
+          {
+            "type": "custom_emoji",
+            "offset": 87,
+            "length": 2,
+            "custom_emoji_id": "5357407540625840945"
+          },
+          {
+            "type": "custom_emoji",
+            "offset": 97,
+            "length": 4,
+            "custom_emoji_id": "5449408995691341691"
+          },
+          {
+            "type": "custom_emoji",
+            "offset": 102,
+            "length": 2,
+            "custom_emoji_id": "5316831292363382672"
+          },
+          {
+            "type": "custom_emoji",
+            "offset": 114,
+            "length": 2,
+            "custom_emoji_id": "5357407540625840945"
+          },
+          {
+            "type": "custom_emoji",
+            "offset": 124,
+            "length": 2,
+            "custom_emoji_id": "5300871666337854028"
+          },
+          {
+            "type": "blockquote",
+            "offset": 127,
+            "length": 111
+          },
+          {
+            "type": "custom_emoji",
+            "offset": 127,
+            "length": 1,
+            "custom_emoji_id": "5345969810788326999"
+          },
+          {
+            "type": "custom_emoji",
+            "offset": 133,
+            "length": 2,
+            "custom_emoji_id": "5357407540625840945"
+          },
+          {
+            "type": "hashtag",
+            "offset": 135,
+            "length": 3
+          },
+          {
+            "type": "bold",
+            "offset": 135,
+            "length": 3
+          },
+          {
+            "type": "bold",
+            "offset": 138,
+            "length": 1
+          },
+          {
+            "type": "hashtag",
+            "offset": 139,
+            "length": 8
+          },
+          {
+            "type": "bold",
+            "offset": 139,
+            "length": 8
+          },
+          {
+            "type": "bold",
+            "offset": 147,
+            "length": 1
+          },
+          {
+            "type": "hashtag",
+            "offset": 148,
+            "length": 10
+          },
+          {
+            "type": "bold",
+            "offset": 148,
+            "length": 10
+          },
+          {
+            "type": "bold",
+            "offset": 158,
+            "length": 1
+          },
+          {
+            "type": "hashtag",
+            "offset": 159,
+            "length": 6
+          },
+          {
+            "type": "bold",
+            "offset": 159,
+            "length": 6
+          },
+          {
+            "type": "bold",
+            "offset": 165,
+            "length": 1
+          },
+          {
+            "type": "hashtag",
+            "offset": 166,
+            "length": 8
+          },
+          {
+            "type": "bold",
+            "offset": 166,
+            "length": 8
+          },
+          {
+            "type": "bold",
+            "offset": 174,
+            "length": 1
+          },
+          {
+            "type": "hashtag",
+            "offset": 175,
+            "length": 4
+          },
+          {
+            "type": "bold",
+            "offset": 175,
+            "length": 4
+          },
+          {
+            "type": "bold",
+            "offset": 179,
+            "length": 1
+          },
+          {
+            "type": "hashtag",
+            "offset": 180,
+            "length": 12
+          },
+          {
+            "type": "bold",
+            "offset": 180,
+            "length": 12
+          },
+          {
+            "type": "bold",
+            "offset": 192,
+            "length": 1
+          },
+          {
+            "type": "hashtag",
+            "offset": 193,
+            "length": 12
+          },
+          {
+            "type": "bold",
+            "offset": 193,
+            "length": 12
+          },
+          {
+            "type": "bold",
+            "offset": 205,
+            "length": 1
+          },
+          {
+            "type": "hashtag",
+            "offset": 206,
+            "length": 9
+          },
+          {
+            "type": "bold",
+            "offset": 206,
+            "length": 9
+          },
+          {
+            "type": "bold",
+            "offset": 215,
+            "length": 1
+          },
+          {
+            "type": "hashtag",
+            "offset": 216,
+            "length": 12
+          },
+          {
+            "type": "bold",
+            "offset": 216,
+            "length": 12
+          },
+          {
+            "type": "bold",
+            "offset": 228,
+            "length": 1
+          },
+          {
+            "type": "hashtag",
+            "offset": 229,
+            "length": 8
+          },
+          {
+            "type": "bold",
+            "offset": 229,
+            "length": 8
+          },
+          {
+            "type": "custom_emoji",
+            "offset": 239,
+            "length": 2,
+            "custom_emoji_id": "5415730890108083743"
+          },
+          {
+            "type": "text_link",
+            "offset": 241,
+            "length": 14,
+            "url": "http://teletype.in/@vacu_svg/ho2nVbHG3RU"
+          },
+          {
+            "type": "custom_emoji",
+            "offset": 255,
+            "length": 2,
+            "custom_emoji_id": "5415887716543929663"
+          },
+          {
+            "type": "custom_emoji",
+            "offset": 258,
+            "length": 2,
+            "custom_emoji_id": "5269586570503032755"
+          },
+          {
+            "type": "custom_emoji",
+            "offset": 260,
+            "length": 2,
+            "custom_emoji_id": "5271732757070907504"
+          },
+          {
+            "type": "custom_emoji",
+            "offset": 262,
+            "length": 2,
+            "custom_emoji_id": "5269438260987332722"
+          },
+          {
+            "type": "custom_emoji",
+            "offset": 264,
+            "length": 2,
+            "custom_emoji_id": "5269586570503032755"
+          },
+          {
+            "type": "custom_emoji",
+            "offset": 266,
+            "length": 2,
+            "custom_emoji_id": "5271732757070907504"
+          },
+          {
+            "type": "custom_emoji",
+            "offset": 268,
+            "length": 2,
+            "custom_emoji_id": "5269438260987332722"
+          },
+          {
+            "type": "custom_emoji",
+            "offset": 270,
+            "length": 2,
+            "custom_emoji_id": "5269586570503032755"
+          },
+          {
+            "type": "custom_emoji",
+            "offset": 272,
+            "length": 2,
+            "custom_emoji_id": "5271732757070907504"
+          },
+          {
+            "type": "custom_emoji",
+            "offset": 274,
+            "length": 2,
+            "custom_emoji_id": "5269438260987332722"
+          },
+          {
+            "type": "custom_emoji",
+            "offset": 277,
+            "length": 2,
+            "custom_emoji_id": "5271967962364913742"
+          },
+          {
+            "type": "custom_emoji",
+            "offset": 279,
+            "length": 2,
+            "custom_emoji_id": "5253667042292145581"
+          },
+          {
+            "type": "custom_emoji",
+            "offset": 281,
+            "length": 2,
+            "custom_emoji_id": "5251657298245328683"
+          },
+          {
+            "type": "custom_emoji",
+            "offset": 283,
+            "length": 2,
+            "custom_emoji_id": "5253834069275319407"
+          },
+          {
+            "type": "custom_emoji",
+            "offset": 285,
+            "length": 2,
+            "custom_emoji_id": "5253492103979212050"
+          },
+          {
+            "type": "custom_emoji",
+            "offset": 287,
+            "length": 2,
+            "custom_emoji_id": "5251535166555298767"
+          },
+          {
+            "type": "custom_emoji",
+            "offset": 289,
+            "length": 2,
+            "custom_emoji_id": "5253814316720726133"
+          },
+          {
+            "type": "custom_emoji",
+            "offset": 291,
+            "length": 2,
+            "custom_emoji_id": "5253834069275319407"
+          },
+          {
+            "type": "custom_emoji",
+            "offset": 293,
+            "length": 2,
+            "custom_emoji_id": "5253825797168308206"
+          },
+          {
+            "type": "custom_emoji",
+            "offset": 295,
+            "length": 2,
+            "custom_emoji_id": "5429408986556301768"
+          },
+          {
+            "type": "expandable_blockquote",
+            "offset": 298,
+            "length": 277
+          },
+          {
+            "type": "custom_emoji",
+            "offset": 298,
+            "length": 2,
+            "custom_emoji_id": "5415647335814308719"
+          },
+          {
+            "type": "custom_emoji",
+            "offset": 573,
+            "length": 2,
+            "custom_emoji_id": "5415992543810726328"
+          },
+          {
+            "type": "custom_emoji",
+            "offset": 576,
+            "length": 1,
+            "custom_emoji_id": "5244523954567161182"
+          },
+          {
+            "type": "custom_emoji",
+            "offset": 577,
+            "length": 2,
+            "custom_emoji_id": "5253491932180520135"
+          },
+          {
+            "type": "custom_emoji",
+            "offset": 579,
+            "length": 2,
+            "custom_emoji_id": "5251535166555298767"
+          },
+          {
+            "type": "custom_emoji",
+            "offset": 581,
+            "length": 2,
+            "custom_emoji_id": "5251338268074580904"
+          },
+          {
+            "type": "custom_emoji",
+            "offset": 583,
+            "length": 2,
+            "custom_emoji_id": "5253955788648489036"
+          },
+          {
+            "type": "custom_emoji",
+            "offset": 586,
+            "length": 2,
+            "custom_emoji_id": "5253814316720726133"
+          },
+          {
+            "type": "custom_emoji",
+            "offset": 588,
+            "length": 2,
+            "custom_emoji_id": "5253834069275319407"
+          },
+          {
+            "type": "custom_emoji",
+            "offset": 590,
+            "length": 2,
+            "custom_emoji_id": "5253904455199366744"
+          },
+          {
+            "type": "custom_emoji",
+            "offset": 592,
+            "length": 2,
+            "custom_emoji_id": "5253825797168308206"
+          },
+          {
+            "type": "custom_emoji",
+            "offset": 594,
+            "length": 3,
+            "custom_emoji_id": "5271843000291438412"
+          }
+        ],
+        "photo": [
+          {
+            "file_id": "AgACAgQAAxkBAAIIW2rtoYLiC-HztyPO7eLUEavfhji0AALtD2sbuSlxUxud-QlRZs_4AQADAgADcwADPQQ",
+            "file_unique_id": "AQAD7Q9rG7kpcVN4",
+            "width": 90,
+            "height": 51,
+            "file_size": 1246
+          },
+          {
+            "file_id": "AgACAgQAAxkBAAIIW2rtoYLiC-HztyPO7eLUEavfhji0AALtD2sbuSlxUxud-QlRZs_4AQADAgADbQADPQQ",
+            "file_unique_id": "AQAD7Q9rG7kpcVNy",
+            "width": 320,
+            "height": 182,
+            "file_size": 16077
+          },
+          {
+            "file_id": "AgACAgQAAxkBAAIIW2rtoYLiC-HztyPO7eLUEavfhji0AALtD2sbuSlxUxud-QlRZs_4AQADAgADeAADPQQ",
+            "file_unique_id": "AQAD7Q9rG7kpcVN9",
+            "width": 800,
+            "height": 454,
+            "file_size": 59707
+          },
+          {
+            "file_id": "AgACAgQAAxkBAAIIW2rtoYLiC-HztyPO7eLUEavfhji0AALtD2sbuSlxUxud-QlRZs_4AQADAgADeQADPQQ",
+            "file_unique_id": "AQAD7Q9rG7kpcVN-",
+            "width": 1280,
+            "height": 726,
+            "file_size": 114850
+          }
+        ]
+      },
+      "message_id": 2139,
+      "date": "2026-11-06T09:44:34+00:00",
+      "media_group_id": null,
+      "text": null,
+      "caption": "🌸НАЗВАНИЕ🤍Night with the Sound of Rain 🐇\n🌸🌸🌸🌸🌸🌸🌸🌸🌸\n❤️ ВЕРСИЯ🤍💕.💕\n🌓 ЯЗЫК🤍 Русский🇷🇺\n📁 ПЛАТФОРМА🤍 Android👍\n❔ТЕГИ 🤍#2Д #Новелла #Романтика #Дождь #Пиксель #Бар #БольшаяЖопа #БольшаГрудь #Свидание #БоьшиеФормы #Загадки\n﻿🌸СКРИНШОТЫ ИГРЫ🌸\n🌸🌸🌸🌸🌸🌸🌸🌸🌸\n💌👍☺️👍👍🙂☺️👍😍🫀\n🌸Игровой процесс очень прост, в нем вам каждый день приходится делать определенный выбор. Варианты, которые доступны перед вами, являются прямыми, и они имеют как хорошие, так и плохие последствия. Вы можете поговорить с ней, погладить ее по голове или применить к ней силу.🌸\n➡☺️🙂👍👍 ☺️👍☺️😍🖱️",
+      "entities": [
+        {
+          "type": "custom_emoji",
+          "offset": 0,
+          "length": 2,
+          "custom_emoji_id": "5429396342172581114",
+          "fragment": "🌸"
+        },
+        {
+          "type": "custom_emoji",
+          "offset": 10,
+          "length": 2,
+          "custom_emoji_id": "5357407540625840945",
+          "fragment": "🤍"
+        },
+        {
+          "type": "custom_emoji",
+          "offset": 41,
+          "length": 2,
+          "custom_emoji_id": "5224619267936233506",
+          "fragment": "🐇"
+        },
+        {
+          "type": "custom_emoji",
+          "offset": 44,
+          "length": 2,
+          "custom_emoji_id": "5269586570503032755",
+          "fragment": "🌸"
+        },
+        {
+          "type": "custom_emoji",
+          "offset": 46,
+          "length": 2,
+          "custom_emoji_id": "5271732757070907504",
+          "fragment": "🌸"
+        },
+        {
+          "type": "custom_emoji",
+          "offset": 48,
+          "length": 2,
+          "custom_emoji_id": "5269438260987332722",
+          "fragment": "🌸"
+        },
+        {
+          "type": "custom_emoji",
+          "offset": 50,
+          "length": 2,
+          "custom_emoji_id": "5269586570503032755",
+          "fragment": "🌸"
+        },
+        {
+          "type": "custom_emoji",
+          "offset": 52,
+          "length": 2,
+          "custom_emoji_id": "5271732757070907504",
+          "fragment": "🌸"
+        },
+        {
+          "type": "custom_emoji",
+          "offset": 54,
+          "length": 2,
+          "custom_emoji_id": "5269438260987332722",
+          "fragment": "🌸"
+        },
+        {
+          "type": "custom_emoji",
+          "offset": 56,
+          "length": 2,
+          "custom_emoji_id": "5269586570503032755",
+          "fragment": "🌸"
+        },
+        {
+          "type": "custom_emoji",
+          "offset": 58,
+          "length": 2,
+          "custom_emoji_id": "5271732757070907504",
+          "fragment": "🌸"
+        },
+        {
+          "type": "custom_emoji",
+          "offset": 60,
+          "length": 2,
+          "custom_emoji_id": "5269438260987332722",
+          "fragment": "🌸"
+        },
+        {
+          "type": "blockquote",
+          "offset": 63,
+          "length": 63,
+          "fragment": "❤️ ВЕРСИЯ🤍💕.💕\n🌓 ЯЗЫК🤍 Русский🇷🇺\n📁 ПЛАТФОРМА🤍 Android👍"
+        },
+        {
+          "type": "custom_emoji",
+          "offset": 63,
+          "length": 2,
+          "custom_emoji_id": "5364223937192409878",
+          "fragment": "❤️"
+        },
+        {
+          "type": "custom_emoji",
+          "offset": 72,
+          "length": 2,
+          "custom_emoji_id": "5357407540625840945",
+          "fragment": "🤍"
+        },
+        {
+          "type": "custom_emoji",
+          "offset": 74,
+          "length": 2,
+          "custom_emoji_id": "5917775454198044921",
+          "fragment": "💕"
+        },
+        {
+          "type": "custom_emoji",
+          "offset": 77,
+          "length": 2,
+          "custom_emoji_id": "5918176831776760163",
+          "fragment": "💕"
+        },
+        {
+          "type": "custom_emoji",
+          "offset": 80,
+          "length": 2,
+          "custom_emoji_id": "5330059100145328891",
+          "fragment": "🌓"
+        },
+        {
+          "type": "custom_emoji",
+          "offset": 87,
+          "length": 2,
+          "custom_emoji_id": "5357407540625840945",
+          "fragment": "🤍"
+        },
+        {
+          "type": "custom_emoji",
+          "offset": 97,
+          "length": 4,
+          "custom_emoji_id": "5449408995691341691",
+          "fragment": "🇷🇺"
+        },
+        {
+          "type": "custom_emoji",
+          "offset": 102,
+          "length": 2,
+          "custom_emoji_id": "5316831292363382672",
+          "fragment": "📁"
+        },
+        {
+          "type": "custom_emoji",
+          "offset": 114,
+          "length": 2,
+          "custom_emoji_id": "5357407540625840945",
+          "fragment": "🤍"
+        },
+        {
+          "type": "custom_emoji",
+          "offset": 124,
+          "length": 2,
+          "custom_emoji_id": "5300871666337854028",
+          "fragment": "👍"
+        },
+        {
+          "type": "blockquote",
+          "offset": 127,
+          "length": 111,
+          "fragment": "❔ТЕГИ 🤍#2Д #Новелла #Романтика #Дождь #Пиксель #Бар #БольшаяЖопа #БольшаГрудь #Свидание #БоьшиеФормы #Загадки\n"
+        },
+        {
+          "type": "custom_emoji",
+          "offset": 127,
+          "length": 1,
+          "custom_emoji_id": "5345969810788326999",
+          "fragment": "❔"
+        },
+        {
+          "type": "custom_emoji",
+          "offset": 133,
+          "length": 2,
+          "custom_emoji_id": "5357407540625840945",
+          "fragment": "🤍"
+        },
+        {
+          "type": "hashtag",
+          "offset": 135,
+          "length": 3,
+          "fragment": "#2Д"
+        },
+        {
+          "type": "bold",
+          "offset": 135,
+          "length": 3,
+          "fragment": "#2Д"
+        },
+        {
+          "type": "bold",
+          "offset": 138,
+          "length": 1,
+          "fragment": " "
+        },
+        {
+          "type": "hashtag",
+          "offset": 139,
+          "length": 8,
+          "fragment": "#Новелла"
+        },
+        {
+          "type": "bold",
+          "offset": 139,
+          "length": 8,
+          "fragment": "#Новелла"
+        },
+        {
+          "type": "bold",
+          "offset": 147,
+          "length": 1,
+          "fragment": " "
+        },
+        {
+          "type": "hashtag",
+          "offset": 148,
+          "length": 10,
+          "fragment": "#Романтика"
+        },
+        {
+          "type": "bold",
+          "offset": 148,
+          "length": 10,
+          "fragment": "#Романтика"
+        },
+        {
+          "type": "bold",
+          "offset": 158,
+          "length": 1,
+          "fragment": " "
+        },
+        {
+          "type": "hashtag",
+          "offset": 159,
+          "length": 6,
+          "fragment": "#Дождь"
+        },
+        {
+          "type": "bold",
+          "offset": 159,
+          "length": 6,
+          "fragment": "#Дождь"
+        },
+        {
+          "type": "bold",
+          "offset": 165,
+          "length": 1,
+          "fragment": " "
+        },
+        {
+          "type": "hashtag",
+          "offset": 166,
+          "length": 8,
+          "fragment": "#Пиксель"
+        },
+        {
+          "type": "bold",
+          "offset": 166,
+          "length": 8,
+          "fragment": "#Пиксель"
+        },
+        {
+          "type": "bold",
+          "offset": 174,
+          "length": 1,
+          "fragment": " "
+        },
+        {
+          "type": "hashtag",
+          "offset": 175,
+          "length": 4,
+          "fragment": "#Бар"
+        },
+        {
+          "type": "bold",
+          "offset": 175,
+          "length": 4,
+          "fragment": "#Бар"
+        },
+        {
+          "type": "bold",
+          "offset": 179,
+          "length": 1,
+          "fragment": " "
+        },
+        {
+          "type": "hashtag",
+          "offset": 180,
+          "length": 12,
+          "fragment": "#БольшаяЖопа"
+        },
+        {
+          "type": "bold",
+          "offset": 180,
+          "length": 12,
+          "fragment": "#БольшаяЖопа"
+        },
+        {
+          "type": "bold",
+          "offset": 192,
+          "length": 1,
+          "fragment": " "
+        },
+        {
+          "type": "hashtag",
+          "offset": 193,
+          "length": 12,
+          "fragment": "#БольшаГрудь"
+        },
+        {
+          "type": "bold",
+          "offset": 193,
+          "length": 12,
+          "fragment": "#БольшаГрудь"
+        },
+        {
+          "type": "bold",
+          "offset": 205,
+          "length": 1,
+          "fragment": " "
+        },
+        {
+          "type": "hashtag",
+          "offset": 206,
+          "length": 9,
+          "fragment": "#Свидание"
+        },
+        {
+          "type": "bold",
+          "offset": 206,
+          "length": 9,
+          "fragment": "#Свидание"
+        },
+        {
+          "type": "bold",
+          "offset": 215,
+          "length": 1,
+          "fragment": " "
+        },
+        {
+          "type": "hashtag",
+          "offset": 216,
+          "length": 12,
+          "fragment": "#БоьшиеФормы"
+        },
+        {
+          "type": "bold",
+          "offset": 216,
+          "length": 12,
+          "fragment": "#БоьшиеФормы"
+        },
+        {
+          "type": "bold",
+          "offset": 228,
+          "length": 1,
+          "fragment": " "
+        },
+        {
+          "type": "hashtag",
+          "offset": 229,
+          "length": 8,
+          "fragment": "#Загадки"
+        },
+        {
+          "type": "bold",
+          "offset": 229,
+          "length": 8,
+          "fragment": "#Загадки"
+        },
+        {
+          "type": "custom_emoji",
+          "offset": 239,
+          "length": 2,
+          "custom_emoji_id": "5415730890108083743",
+          "fragment": "🌸"
+        },
+        {
+          "type": "text_link",
+          "offset": 241,
+          "length": 14,
+          "url": "http://teletype.in/@vacu_svg/ho2nVbHG3RU",
+          "fragment": "СКРИНШОТЫ ИГРЫ"
+        },
+        {
+          "type": "custom_emoji",
+          "offset": 255,
+          "length": 2,
+          "custom_emoji_id": "5415887716543929663",
+          "fragment": "🌸"
+        },
+        {
+          "type": "custom_emoji",
+          "offset": 258,
+          "length": 2,
+          "custom_emoji_id": "5269586570503032755",
+          "fragment": "🌸"
+        },
+        {
+          "type": "custom_emoji",
+          "offset": 260,
+          "length": 2,
+          "custom_emoji_id": "5271732757070907504",
+          "fragment": "🌸"
+        },
+        {
+          "type": "custom_emoji",
+          "offset": 262,
+          "length": 2,
+          "custom_emoji_id": "5269438260987332722",
+          "fragment": "🌸"
+        },
+        {
+          "type": "custom_emoji",
+          "offset": 264,
+          "length": 2,
+          "custom_emoji_id": "5269586570503032755",
+          "fragment": "🌸"
+        },
+        {
+          "type": "custom_emoji",
+          "offset": 266,
+          "length": 2,
+          "custom_emoji_id": "5271732757070907504",
+          "fragment": "🌸"
+        },
+        {
+          "type": "custom_emoji",
+          "offset": 268,
+          "length": 2,
+          "custom_emoji_id": "5269438260987332722",
+          "fragment": "🌸"
+        },
+        {
+          "type": "custom_emoji",
+          "offset": 270,
+          "length": 2,
+          "custom_emoji_id": "5269586570503032755",
+          "fragment": "🌸"
+        },
+        {
+          "type": "custom_emoji",
+          "offset": 272,
+          "length": 2,
+          "custom_emoji_id": "5271732757070907504",
+          "fragment": "🌸"
+        },
+        {
+          "type": "custom_emoji",
+          "offset": 274,
+          "length": 2,
+          "custom_emoji_id": "5269438260987332722",
+          "fragment": "🌸"
+        },
+        {
+          "type": "custom_emoji",
+          "offset": 277,
+          "length": 2,
+          "custom_emoji_id": "5271967962364913742",
+          "fragment": "💌"
+        },
+        {
+          "type": "custom_emoji",
+          "offset": 279,
+          "length": 2,
+          "custom_emoji_id": "5253667042292145581",
+          "fragment": "👍"
+        },
+        {
+          "type": "custom_emoji",
+          "offset": 281,
+          "length": 2,
+          "custom_emoji_id": "5251657298245328683",
+          "fragment": "☺️"
+        },
+        {
+          "type": "custom_emoji",
+          "offset": 283,
+          "length": 2,
+          "custom_emoji_id": "5253834069275319407",
+          "fragment": "👍"
+        },
+        {
+          "type": "custom_emoji",
+          "offset": 285,
+          "length": 2,
+          "custom_emoji_id": "5253492103979212050",
+          "fragment": "👍"
+        },
+        {
+          "type": "custom_emoji",
+          "offset": 287,
+          "length": 2,
+          "custom_emoji_id": "5251535166555298767",
+          "fragment": "🙂"
+        },
+        {
+          "type": "custom_emoji",
+          "offset": 289,
+          "length": 2,
+          "custom_emoji_id": "5253814316720726133",
+          "fragment": "☺️"
+        },
+        {
+          "type": "custom_emoji",
+          "offset": 291,
+          "length": 2,
+          "custom_emoji_id": "5253834069275319407",
+          "fragment": "👍"
+        },
+        {
+          "type": "custom_emoji",
+          "offset": 293,
+          "length": 2,
+          "custom_emoji_id": "5253825797168308206",
+          "fragment": "😍"
+        },
+        {
+          "type": "custom_emoji",
+          "offset": 295,
+          "length": 2,
+          "custom_emoji_id": "5429408986556301768",
+          "fragment": "🫀"
+        },
+        {
+          "type": "expandable_blockquote",
+          "offset": 298,
+          "length": 277,
+          "fragment": "🌸Игровой процесс очень прост, в нем вам каждый день приходится делать определенный выбор. Варианты, которые доступны перед вами, являются прямыми, и они имеют как хорошие, так и плохие последствия. Вы можете поговорить с ней, погладить ее по голове или применить к ней силу.🌸"
+        },
+        {
+          "type": "custom_emoji",
+          "offset": 298,
+          "length": 2,
+          "custom_emoji_id": "5415647335814308719",
+          "fragment": "🌸"
+        },
+        {
+          "type": "custom_emoji",
+          "offset": 573,
+          "length": 2,
+          "custom_emoji_id": "5415992543810726328",
+          "fragment": "🌸"
+        },
+        {
+          "type": "custom_emoji",
+          "offset": 576,
+          "length": 1,
+          "custom_emoji_id": "5244523954567161182",
+          "fragment": "➡"
+        },
+        {
+          "type": "custom_emoji",
+          "offset": 577,
+          "length": 2,
+          "custom_emoji_id": "5253491932180520135",
+          "fragment": "☺️"
+        },
+        {
+          "type": "custom_emoji",
+          "offset": 579,
+          "length": 2,
+          "custom_emoji_id": "5251535166555298767",
+          "fragment": "🙂"
+        },
+        {
+          "type": "custom_emoji",
+          "offset": 581,
+          "length": 2,
+          "custom_emoji_id": "5251338268074580904",
+          "fragment": "👍"
+        },
+        {
+          "type": "custom_emoji",
+          "offset": 583,
+          "length": 2,
+          "custom_emoji_id": "5253955788648489036",
+          "fragment": "👍"
+        },
+        {
+          "type": "custom_emoji",
+          "offset": 586,
+          "length": 2,
+          "custom_emoji_id": "5253814316720726133",
+          "fragment": "☺️"
+        },
+        {
+          "type": "custom_emoji",
+          "offset": 588,
+          "length": 2,
+          "custom_emoji_id": "5253834069275319407",
+          "fragment": "👍"
+        },
+        {
+          "type": "custom_emoji",
+          "offset": 590,
+          "length": 2,
+          "custom_emoji_id": "5253904455199366744",
+          "fragment": "☺️"
+        },
+        {
+          "type": "custom_emoji",
+          "offset": 592,
+          "length": 2,
+          "custom_emoji_id": "5253825797168308206",
+          "fragment": "😍"
+        },
+        {
+          "type": "custom_emoji",
+          "offset": 594,
+          "length": 3,
+          "custom_emoji_id": "5271843000291438412",
+          "fragment": "🖱️"
+        }
+      ],
+      "has_protected_content": null,
+      "media": {
+        "type": "photo",
+        "file_id": "AgACAgQAAxkBAAIIW2rtoYLiC-HztyPO7eLUEavfhji0AALtD2sbuSlxUxud-QlRZs_4AQADAgADeQADPQQ",
+        "file_unique_id": "AQAD7Q9rG7kpcVN-",
+        "width": 1280,
+        "height": 726,
+        "file_size": 114850
+      },
+      "media_download": {
+        "downloaded": true,
+        "file": "media/01_photo.jpg"
+      }
+    }
+  ]
+}

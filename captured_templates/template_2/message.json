@@ -1,0 +1,750 @@
+{
+  "template_slot": 2,
+  "message_count": 1,
+  "media_group_id": null,
+  "messages": [
+    {
+      "raw_message": {
+        "message_id": 2125,
+        "date": "2026-11-04T18:07:22+00:00",
+        "chat": {
+          "id": 8964757049,
+          "type": "private",
+          "username": "Sglvc",
+          "first_name": "𝑽𝒂𝒄𝒖"
+        },
+        "from_user": {
+          "id": 8964757049,
+          "is_bot": false,
+          "first_name": "𝑽𝒂𝒄𝒖",
+          "username": "Sglvc",
+          "language_code": "ru",
+          "is_premium": true
+        },
+        "caption": "I Died as a Virgin and My Life Began Once I Became a Ghost [v 2.0] 🤩\nСкриншоты\n➿➿➿➿➿➿➿➿➿➿➿\nЯзык: #Eng🇺🇸\nЖанр: #Новелла \n➿➿➿➿➿➿➿➿➿➿➿\n🤩Премиум Игры🤩\n➿➿➿➿➿➿➿➿➿➿➿\nЧто если смерть была началом? После смерти вы просыпаетесь призраком, привязанным к своему дому, Теперь вы проводите дни в попытках понять, почему вы здесь и что мешает вам двигаться дальше. Всё меняется, когда Мюриэль, оккультистка, интересующаяся вами, переезжает в этот дом и обнаруживает, что вы там. По мере того как другие девушки находят вас и присоединяются к вам, дом превращается в место встреч для тех, кого привлекает его обитательница.\n🤩Оценка Админа: 9 / 10🤩",
+        "caption_entities": [
+          {
+            "type": "bold",
+            "offset": 59,
+            "length": 7
+          },
+          {
+            "type": "custom_emoji",
+            "offset": 67,
+            "length": 2,
+            "custom_emoji_id": "5379991973316832061"
+          },
+          {
+            "type": "text_link",
+            "offset": 70,
+            "length": 9,
+            "url": "https://ptidurok.onrender.com/p/5bed3525918bafce65c2e6d8bc8760f6"
+          },
+          {
+            "type": "custom_emoji",
+            "offset": 80,
+            "length": 1,
+            "custom_emoji_id": "5465558575235477619"
+          },
+          {
+            "type": "custom_emoji",
+            "offset": 81,
+            "length": 1,
+            "custom_emoji_id": "5465558575235477619"
+          },
+          {
+            "type": "custom_emoji",
+            "offset": 82,
+            "length": 1,
+            "custom_emoji_id": "5465558575235477619"
+          },
+          {
+            "type": "custom_emoji",
+            "offset": 83,
+            "length": 1,
+            "custom_emoji_id": "5465558575235477619"
+          },
+          {
+            "type": "custom_emoji",
+            "offset": 84,
+            "length": 1,
+            "custom_emoji_id": "5465558575235477619"
+          },
+          {
+            "type": "custom_emoji",
+            "offset": 85,
+            "length": 1,
+            "custom_emoji_id": "5465558575235477619"
+          },
+          {
+            "type": "custom_emoji",
+            "offset": 86,
+            "length": 1,
+            "custom_emoji_id": "5465558575235477619"
+          },
+          {
+            "type": "custom_emoji",
+            "offset": 87,
+            "length": 1,
+            "custom_emoji_id": "5465558575235477619"
+          },
+          {
+            "type": "custom_emoji",
+            "offset": 88,
+            "length": 1,
+            "custom_emoji_id": "5465558575235477619"
+          },
+          {
+            "type": "custom_emoji",
+            "offset": 89,
+            "length": 1,
+            "custom_emoji_id": "5465558575235477619"
+          },
+          {
+            "type": "custom_emoji",
+            "offset": 90,
+            "length": 1,
+            "custom_emoji_id": "5465558575235477619"
+          },
+          {
+            "type": "blockquote",
+            "offset": 92,
+            "length": 14
+          },
+          {
+            "type": "bold",
+            "offset": 92,
+            "length": 6
+          },
+          {
+            "type": "hashtag",
+            "offset": 98,
+            "length": 4
+          },
+          {
+            "type": "bold",
+            "offset": 98,
+            "length": 1
+          },
+          {
+            "type": "bold",
+            "offset": 106,
+            "length": 1
+          },
+          {
+            "type": "blockquote",
+            "offset": 107,
+            "length": 15
+          },
+          {
+            "type": "bold",
+            "offset": 107,
+            "length": 6
+          },
+          {
+            "type": "hashtag",
+            "offset": 113,
+            "length": 8
+          },
+          {
+            "type": "bold",
+            "offset": 113,
+            "length": 1
+          },
+          {
+            "type": "custom_emoji",
+            "offset": 123,
+            "length": 1,
+            "custom_emoji_id": "5465558575235477619"
+          },
+          {
+            "type": "custom_emoji",
+            "offset": 124,
+            "length": 1,
+            "custom_emoji_id": "5465558575235477619"
+          },
+          {
+            "type": "custom_emoji",
+            "offset": 125,
+            "length": 1,
+            "custom_emoji_id": "5465558575235477619"
+          },
+          {
+            "type": "custom_emoji",
+            "offset": 126,
+            "length": 1,
+            "custom_emoji_id": "5465558575235477619"
+          },
+          {
+            "type": "custom_emoji",
+            "offset": 127,
+            "length": 1,
+            "custom_emoji_id": "5465558575235477619"
+          },
+          {
+            "type": "custom_emoji",
+            "offset": 128,
+            "length": 1,
+            "custom_emoji_id": "5465558575235477619"
+          },
+          {
+            "type": "custom_emoji",
+            "offset": 129,
+            "length": 1,
+            "custom_emoji_id": "5465558575235477619"
+          },
+          {
+            "type": "custom_emoji",
+            "offset": 130,
+            "length": 1,
+            "custom_emoji_id": "5465558575235477619"
+          },
+          {
+            "type": "custom_emoji",
+            "offset": 131,
+            "length": 1,
+            "custom_emoji_id": "5465558575235477619"
+          },
+          {
+            "type": "custom_emoji",
+            "offset": 132,
+            "length": 1,
+            "custom_emoji_id": "5465558575235477619"
+          },
+          {
+            "type": "custom_emoji",
+            "offset": 133,
+            "length": 1,
+            "custom_emoji_id": "5465558575235477619"
+          },
+          {
+            "type": "custom_emoji",
+            "offset": 135,
+            "length": 2,
+            "custom_emoji_id": "5334587945590494309"
+          },
+          {
+            "type": "text_link",
+            "offset": 137,
+            "length": 12,
+            "url": "https://t.me/PredprosmotrHGF"
+          },
+          {
+            "type": "custom_emoji",
+            "offset": 149,
+            "length": 2,
+            "custom_emoji_id": "5332297108819055656"
+          },
+          {
+            "type": "custom_emoji",
+            "offset": 152,
+            "length": 1,
+            "custom_emoji_id": "5465558575235477619"
+          },
+          {
+            "type": "custom_emoji",
+            "offset": 153,
+            "length": 1,
+            "custom_emoji_id": "5465558575235477619"
+          },
+          {
+            "type": "custom_emoji",
+            "offset": 154,
+            "length": 1,
+            "custom_emoji_id": "5465558575235477619"
+          },
+          {
+            "type": "custom_emoji",
+            "offset": 155,
+            "length": 1,
+            "custom_emoji_id": "5465558575235477619"
+          },
+          {
+            "type": "custom_emoji",
+            "offset": 156,
+            "length": 1,
+            "custom_emoji_id": "5465558575235477619"
+          },
+          {
+            "type": "custom_emoji",
+            "offset": 157,
+            "length": 1,
+            "custom_emoji_id": "5465558575235477619"
+          },
+          {
+            "type": "custom_emoji",
+            "offset": 158,
+            "length": 1,
+            "custom_emoji_id": "5465558575235477619"
+          },
+          {
+            "type": "custom_emoji",
+            "offset": 159,
+            "length": 1,
+            "custom_emoji_id": "5465558575235477619"
+          },
+          {
+            "type": "custom_emoji",
+            "offset": 160,
+            "length": 1,
+            "custom_emoji_id": "5465558575235477619"
+          },
+          {
+            "type": "custom_emoji",
+            "offset": 161,
+            "length": 1,
+            "custom_emoji_id": "5465558575235477619"
+          },
+          {
+            "type": "custom_emoji",
+            "offset": 162,
+            "length": 1,
+            "custom_emoji_id": "5465558575235477619"
+          },
+          {
+            "type": "expandable_blockquote",
+            "offset": 164,
+            "length": 448
+          },
+          {
+            "type": "bold",
+            "offset": 164,
+            "length": 448
+          },
+          {
+            "type": "custom_emoji",
+            "offset": 613,
+            "length": 2,
+            "custom_emoji_id": "5334636818023354965"
+          },
+          {
+            "type": "bold",
+            "offset": 615,
+            "length": 21
+          },
+          {
+            "type": "custom_emoji",
+            "offset": 636,
+            "length": 2,
+            "custom_emoji_id": "5332347054993740777"
+          }
+        ],
+        "photo": [
+          {
+            "file_id": "AgACAgQAAxkBAAIITWrrdFoRaOvcHdf3sZV1tcOZy96JAAJWEGsbyJpIU0tt2Kj8A_-pAQADAgADcwADPQQ",
+            "file_unique_id": "AQADVhBrG8iaSFN4",
+            "width": 90,
+            "height": 51,
+            "file_size": 1348
+          },
+          {
+            "file_id": "AgACAgQAAxkBAAIITWrrdFoRaOvcHdf3sZV1tcOZy96JAAJWEGsbyJpIU0tt2Kj8A_-pAQADAgADbQADPQQ",
+            "file_unique_id": "AQADVhBrG8iaSFNy",
+            "width": 320,
+            "height": 180,
+            "file_size": 19508
+          },
+          {
+            "file_id": "AgACAgQAAxkBAAIITWrrdFoRaOvcHdf3sZV1tcOZy96JAAJWEGsbyJpIU0tt2Kj8A_-pAQADAgADeAADPQQ",
+            "file_unique_id": "AQADVhBrG8iaSFN9",
+            "width": 800,
+            "height": 450,
+            "file_size": 75330
+          },
+          {
+            "file_id": "AgACAgQAAxkBAAIITWrrdFoRaOvcHdf3sZV1tcOZy96JAAJWEGsbyJpIU0tt2Kj8A_-pAQADAgADeQADPQQ",
+            "file_unique_id": "AQADVhBrG8iaSFN-",
+            "width": 1280,
+            "height": 720,
+            "file_size": 150912
+          },
+          {
+            "file_id": "AgACAgQAAxkBAAIITWrrdFoRaOvcHdf3sZV1tcOZy96JAAJWEGsbyJpIU0tt2Kj8A_-pAQADAgADdwADPQQ",
+            "file_unique_id": "AQADVhBrG8iaSFN8",
+            "width": 1672,
+            "height": 941,
+            "file_size": 215712
+          }
+        ]
+      },
+      "message_id": 2125,
+      "date": "2026-11-04T18:07:22+00:00",
+      "media_group_id": null,
+      "text": null,
+      "caption": "I Died as a Virgin and My Life Began Once I Became a Ghost [v 2.0] 🤩\nСкриншоты\n➿➿➿➿➿➿➿➿➿➿➿\nЯзык: #Eng🇺🇸\nЖанр: #Новелла \n➿➿➿➿➿➿➿➿➿➿➿\n🤩Премиум Игры🤩\n➿➿➿➿➿➿➿➿➿➿➿\nЧто если смерть была началом? После смерти вы просыпаетесь призраком, привязанным к своему дому, Теперь вы проводите дни в попытках понять, почему вы здесь и что мешает вам двигаться дальше. Всё меняется, когда Мюриэль, оккультистка, интересующаяся вами, переезжает в этот дом и обнаруживает, что вы там. По мере того как другие девушки находят вас и присоединяются к вам, дом превращается в место встреч для тех, кого привлекает его обитательница.\n🤩Оценка Админа: 9 / 10🤩",
+      "entities": [
+        {
+          "type": "bold",
+          "offset": 59,
+          "length": 7,
+          "fragment": "[v 2.0]"
+        },
+        {
+          "type": "custom_emoji",
+          "offset": 67,
+          "length": 2,
+          "custom_emoji_id": "5379991973316832061",
+          "fragment": "🤩"
+        },
+        {
+          "type": "text_link",
+          "offset": 70,
+          "length": 9,
+          "url": "https://ptidurok.onrender.com/p/5bed3525918bafce65c2e6d8bc8760f6",
+          "fragment": "Скриншоты"
+        },
+        {
+          "type": "custom_emoji",
+          "offset": 80,
+          "length": 1,
+          "custom_emoji_id": "5465558575235477619",
+          "fragment": "➿"
+        },
+        {
+          "type": "custom_emoji",
+          "offset": 81,
+          "length": 1,
+          "custom_emoji_id": "5465558575235477619",
+          "fragment": "➿"
+        },
+        {
+          "type": "custom_emoji",
+          "offset": 82,
+          "length": 1,
+          "custom_emoji_id": "5465558575235477619",
+          "fragment": "➿"
+        },
+        {
+          "type": "custom_emoji",
+          "offset": 83,
+          "length": 1,
+          "custom_emoji_id": "5465558575235477619",
+          "fragment": "➿"
+        },
+        {
+          "type": "custom_emoji",
+          "offset": 84,
+          "length": 1,
+          "custom_emoji_id": "5465558575235477619",
+          "fragment": "➿"
+        },
+        {
+          "type": "custom_emoji",
+          "offset": 85,
+          "length": 1,
+          "custom_emoji_id": "5465558575235477619",
+          "fragment": "➿"
+        },
+        {
+          "type": "custom_emoji",
+          "offset": 86,
+          "length": 1,
+          "custom_emoji_id": "5465558575235477619",
+          "fragment": "➿"
+        },
+        {
+          "type": "custom_emoji",
+          "offset": 87,
+          "length": 1,
+          "custom_emoji_id": "5465558575235477619",
+          "fragment": "➿"
+        },
+        {
+          "type": "custom_emoji",
+          "offset": 88,
+          "length": 1,
+          "custom_emoji_id": "5465558575235477619",
+          "fragment": "➿"
+        },
+        {
+          "type": "custom_emoji",
+          "offset": 89,
+          "length": 1,
+          "custom_emoji_id": "5465558575235477619",
+          "fragment": "➿"
+        },
+        {
+          "type": "custom_emoji",
+          "offset": 90,
+          "length": 1,
+          "custom_emoji_id": "5465558575235477619",
+          "fragment": "➿"
+        },
+        {
+          "type": "blockquote",
+          "offset": 92,
+          "length": 14,
+          "fragment": "Язык: #Eng🇺🇸"
+        },
+        {
+          "type": "bold",
+          "offset": 92,
+          "length": 6,
+          "fragment": "Язык: "
+        },
+        {
+          "type": "hashtag",
+          "offset": 98,
+          "length": 4,
+          "fragment": "#Eng"
+        },
+        {
+          "type": "bold",
+          "offset": 98,
+          "length": 1,
+          "fragment": "#"
+        },
+        {
+          "type": "bold",
+          "offset": 106,
+          "length": 1,
+          "fragment": "\n"
+        },
+        {
+          "type": "blockquote",
+          "offset": 107,
+          "length": 15,
+          "fragment": "Жанр: #Новелла "
+        },
+        {
+          "type": "bold",
+          "offset": 107,
+          "length": 6,
+          "fragment": "Жанр: "
+        },
+        {
+          "type": "hashtag",
+          "offset": 113,
+          "length": 8,
+          "fragment": "#Новелла"
+        },
+        {
+          "type": "bold",
+          "offset": 113,
+          "length": 1,
+          "fragment": "#"
+        },
+        {
+          "type": "custom_emoji",
+          "offset": 123,
+          "length": 1,
+          "custom_emoji_id": "5465558575235477619",
+          "fragment": "➿"
+        },
+        {
+          "type": "custom_emoji",
+          "offset": 124,
+          "length": 1,
+          "custom_emoji_id": "5465558575235477619",
+          "fragment": "➿"
+        },
+        {
+          "type": "custom_emoji",
+          "offset": 125,
+          "length": 1,
+          "custom_emoji_id": "5465558575235477619",
+          "fragment": "➿"
+        },
+        {
+          "type": "custom_emoji",
+          "offset": 126,
+          "length": 1,
+          "custom_emoji_id": "5465558575235477619",
+          "fragment": "➿"
+        },
+        {
+          "type": "custom_emoji",
+          "offset": 127,
+          "length": 1,
+          "custom_emoji_id": "5465558575235477619",
+          "fragment": "➿"
+        },
+        {
+          "type": "custom_emoji",
+          "offset": 128,
+          "length": 1,
+          "custom_emoji_id": "5465558575235477619",
+          "fragment": "➿"
+        },
+        {
+          "type": "custom_emoji",
+          "offset": 129,
+          "length": 1,
+          "custom_emoji_id": "5465558575235477619",
+          "fragment": "➿"
+        },
+        {
+          "type": "custom_emoji",
+          "offset": 130,
+          "length": 1,
+          "custom_emoji_id": "5465558575235477619",
+          "fragment": "➿"
+        },
+        {
+          "type": "custom_emoji",
+          "offset": 131,
+          "length": 1,
+          "custom_emoji_id": "5465558575235477619",
+          "fragment": "➿"
+        },
+        {
+          "type": "custom_emoji",
+          "offset": 132,
+          "length": 1,
+          "custom_emoji_id": "5465558575235477619",
+          "fragment": "➿"
+        },
+        {
+          "type": "custom_emoji",
+          "offset": 133,
+          "length": 1,
+          "custom_emoji_id": "5465558575235477619",
+          "fragment": "➿"
+        },
+        {
+          "type": "custom_emoji",
+          "offset": 135,
+          "length": 2,
+          "custom_emoji_id": "5334587945590494309",
+          "fragment": "🤩"
+        },
+        {
+          "type": "text_link",
+          "offset": 137,
+          "length": 12,
+          "url": "https://t.me/PredprosmotrHGF",
+          "fragment": "Премиум Игры"
+        },
+        {
+          "type": "custom_emoji",
+          "offset": 149,
+          "length": 2,
+          "custom_emoji_id": "5332297108819055656",
+          "fragment": "🤩"
+        },
+        {
+          "type": "custom_emoji",
+          "offset": 152,
+          "length": 1,
+          "custom_emoji_id": "5465558575235477619",
+          "fragment": "➿"
+        },
+        {
+          "type": "custom_emoji",
+          "offset": 153,
+          "length": 1,
+          "custom_emoji_id": "5465558575235477619",
+          "fragment": "➿"
+        },
+        {
+          "type": "custom_emoji",
+          "offset": 154,
+          "length": 1,
+          "custom_emoji_id": "5465558575235477619",
+          "fragment": "➿"
+        },
+        {
+          "type": "custom_emoji",
+          "offset": 155,
+          "length": 1,
+          "custom_emoji_id": "5465558575235477619",
+          "fragment": "➿"
+        },
+        {
+          "type": "custom_emoji",
+          "offset": 156,
+          "length": 1,
+          "custom_emoji_id": "5465558575235477619",
+          "fragment": "➿"
+        },
+        {
+          "type": "custom_emoji",
+          "offset": 157,
+          "length": 1,
+          "custom_emoji_id": "5465558575235477619",
+          "fragment": "➿"
+        },
+        {
+          "type": "custom_emoji",
+          "offset": 158,
+          "length": 1,
+          "custom_emoji_id": "5465558575235477619",
+          "fragment": "➿"
+        },
+        {
+          "type": "custom_emoji",
+          "offset": 159,
+          "length": 1,
+          "custom_emoji_id": "5465558575235477619",
+          "fragment": "➿"
+        },
+        {
+          "type": "custom_emoji",
+          "offset": 160,
+          "length": 1,
+          "custom_emoji_id": "5465558575235477619",
+          "fragment": "➿"
+        },
+        {
+          "type": "custom_emoji",
+          "offset": 161,
+          "length": 1,
+          "custom_emoji_id": "5465558575235477619",
+          "fragment": "➿"
+        },
+        {
+          "type": "custom_emoji",
+          "offset": 162,
+          "length": 1,
+          "custom_emoji_id": "5465558575235477619",
+          "fragment": "➿"
+        },
+        {
+          "type": "expandable_blockquote",
+          "offset": 164,
+          "length": 448,
+          "fragment": "Что если смерть была началом? После смерти вы просыпаетесь призраком, привязанным к своему дому, Теперь вы проводите дни в попытках понять, почему вы здесь и что мешает вам двигаться дальше. Всё меняется, когда Мюриэль, оккультистка, интересующаяся вами, переезжает в этот дом и обнаруживает, что вы там. По мере того как другие девушки находят вас и присоединяются к вам, дом превращается в место встреч для тех, кого привлекает его обитательница."
+        },
+        {
+          "type": "bold",
+          "offset": 164,
+          "length": 448,
+          "fragment": "Что если смерть была началом? После смерти вы просыпаетесь призраком, привязанным к своему дому, Теперь вы проводите дни в попытках понять, почему вы здесь и что мешает вам двигаться дальше. Всё меняется, когда Мюриэль, оккультистка, интересующаяся вами, переезжает в этот дом и обнаруживает, что вы там. По мере того как другие девушки находят вас и присоединяются к вам, дом превращается в место встреч для тех, кого привлекает его обитательница."
+        },
+        {
+          "type": "custom_emoji",
+          "offset": 613,
+          "length": 2,
+          "custom_emoji_id": "5334636818023354965",
+          "fragment": "🤩"
+        },
+        {
+          "type": "bold",
+          "offset": 615,
+          "length": 21,
+          "fragment": "Оценка Админа: 9 / 10"
+        },
+        {
+          "type": "custom_emoji",
+          "offset": 636,
+          "length": 2,
+          "custom_emoji_id": "5332347054993740777",
+          "fragment": "🤩"
+        }
+      ],
+      "has_protected_content": null,
+      "media": {
+        "type": "photo",
+        "file_id": "AgACAgQAAxkBAAIITWrrdFoRaOvcHdf3sZV1tcOZy96JAAJWEGsbyJpIU0tt2Kj8A_-pAQADAgADdwADPQQ",
+        "file_unique_id": "AQADVhBrG8iaSFN8",
+        "width": 1672,
+        "height": 941,
+        "file_size": 215712
+      },
+      "media_download": {
+        "downloaded": true,
+        "file": "media/01_photo.jpg"
+      }
+    }
+  ]
+}

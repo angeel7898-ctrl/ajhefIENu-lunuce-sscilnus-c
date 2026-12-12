@@ -1,0 +1,90 @@
+[
+  {
+    "file_id": "CAACAgIAAxUAAWsdZwFkpP4KwTcIVUlp9FXiTbB6AAJXmQACCZApSfl1p31a2Wd0PQQ",
+    "file_unique_id": "AgADV5kAAgmQKUk",
+    "type": "custom_emoji",
+    "width": 100,
+    "height": 100,
+    "is_animated": false,
+    "is_video": false,
+    "thumbnail": {
+      "file_id": "AAMCAgADFQABax1nAWSk_grBNwhVSWn0VeJNsHoAAleZAAIJkClJ-XWnfVrZZ3QBAAdtAAM9BA",
+      "file_unique_id": "AQADV5kAAgmQKUly",
+      "width": 100,
+      "height": 100,
+      "file_size": 1314
+    },
+    "emoji": "🛥️",
+    "set_name": "y_by_plumpyy_bot",
+    "custom_emoji_id": "5271903207143020887",
+    "needs_repainting": true,
+    "file_size": 1314,
+    "downloaded_file": "premium_emoji/5271903207143020887.webp"
+  },
+  {
+    "file_id": "CAACAgIAAxUAAWsdFjXkQjAFD9YWszONZgW_rAfFAAK5iQACRwIoSZIk9I15lmXePQQ",
+    "file_unique_id": "AgADuYkAAkcCKEk",
+    "type": "custom_emoji",
+    "width": 100,
+    "height": 100,
+    "is_animated": false,
+    "is_video": false,
+    "thumbnail": {
+      "file_id": "AAMCAgADFQABax0WNeRCMAUP1hazM41mBb-sB8UAArmJAAJHAihJkiT0jXmWZd4BAAdtAAM9BA",
+      "file_unique_id": "AQADuYkAAkcCKEly",
+      "width": 100,
+      "height": 100,
+      "file_size": 872
+    },
+    "emoji": "🔖",
+    "set_name": "y_by_plumpyy_bot",
+    "custom_emoji_id": "5271465867803134393",
+    "needs_repainting": true,
+    "file_size": 872,
+    "downloaded_file": "premium_emoji/5271465867803134393.webp"
+  },
+  {
+    "file_id": "CAACAgIAAxUAAWsdFjUljs2B1hquRMhqYLfuPdoFAAL1kAACHigpSbGLW79GhyMVPQQ",
+    "file_unique_id": "AgAD9ZAAAh4oKUk",
+    "type": "custom_emoji",
+    "width": 100,
+    "height": 100,
+    "is_animated": false,
+    "is_video": false,
+    "thumbnail": {
+      "file_id": "AAMCAgADFQABax0WNSWOzYHWGq5EyGpgt-492gUAAvWQAAIeKClJsYtbv0aHIxUBAAdtAAM9BA",
+      "file_unique_id": "AQAD9ZAAAh4oKUly",
+      "width": 100,
+      "height": 100,
+      "file_size": 688
+    },
+    "emoji": "📝",
+    "set_name": "y_by_plumpyy_bot",
+    "custom_emoji_id": "5271788948128043253",
+    "needs_repainting": true,
+    "file_size": 688,
+    "downloaded_file": "premium_emoji/5271788948128043253.webp"
+  },
+  {
+    "file_id": "CAACAgIAAxUAAWsdFjXFOvYmnb2DZ8ydfz9TRD9zAAKdkQACRXwpSUyllImkKDAIPQQ",
+    "file_unique_id": "AgADnZEAAkV8KUk",
+    "type": "custom_emoji",
+    "width": 100,
+    "height": 100,
+    "is_animated": false,
+    "is_video": false,
+    "thumbnail": {
+      "file_id": "AAMCAgADFQABax0WNcU69iadvYNnzJ1_P1NEP3MAAp2RAAJFfClJTKWUiaQoMAgBAAdtAAM9BA",
+      "file_unique_id": "AQADnZEAAkV8KUly",
+      "width": 100,
+      "height": 100,
+      "file_size": 968
+    },
+    "emoji": "📁",
+    "set_name": "y_by_plumpyy_bot",
+    "custom_emoji_id": "5271881474608501149",
+    "needs_repainting": true,
+    "file_size": 968,
+    "downloaded_file": "premium_emoji/5271881474608501149.webp"
+  }
+]

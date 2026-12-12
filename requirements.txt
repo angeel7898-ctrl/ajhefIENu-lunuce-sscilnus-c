@@ -1,0 +1,7 @@
+aiogram>=3.20,<4.0
+aiohttp>=3.9,<4.0
+python-dotenv>=1.0,<2.0
+httpx>=0.27,<1.0
+beautifulsoup4>=4.12,<5.0
+ddgs>=9.0,<10.0
+Pillow>=10.0,<12.0

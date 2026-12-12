@@ -1,0 +1,14 @@
+message=49 type=custom_emoji offset=67 length=3 fragment='🛥️' custom_emoji_id=5271903207143020887
+message=49 type=text_link offset=71 length=9 fragment='Скриншоты' url=https://telegra.ph/Labyrinth-of-The-Lust-Curse--Milla-and-the-Mistress-of-Debauchery-11-26
+message=49 type=text_link offset=80 length=1 fragment='\n' url=http://teletype.in/@vacu_sgv/L_MT_sYYjxR
+message=49 type=custom_emoji offset=82 length=2 fragment='🔖' custom_emoji_id=5271465867803134393
+message=49 type=blockquote offset=96 length=10 fragment='Язык: #Eng'
+message=49 type=hashtag offset=102 length=4 fragment='#Eng'
+message=49 type=blockquote offset=107 length=23 fragment='Жанр: #2Д #РПГ #Монстры'
+message=49 type=hashtag offset=113 length=3 fragment='#2Д'
+message=49 type=hashtag offset=117 length=4 fragment='#РПГ'
+message=49 type=hashtag offset=122 length=8 fragment='#Монстры'
+message=49 type=custom_emoji offset=131 length=2 fragment='📝' custom_emoji_id=5271788948128043253
+message=49 type=expandable_blockquote offset=143 length=284 fragment='Ролевая игра в жанре «прохождение подземелий», с упором на эротические негативные статусы и эротические ловушки.\n\nПолучайте снаряжение, исследуя подземелья, улучшайте его с помощью синтеза, становитесь сильнее и повторяйте исследование снова и снова — это классический hack-and-slash.'
+message=49 type=custom_emoji offset=428 length=2 fragment='📁' custom_emoji_id=5271881474608501149
+message=49 type=custom_emoji offset=454 length=2 fragment='📁' custom_emoji_id=5271881474608501149

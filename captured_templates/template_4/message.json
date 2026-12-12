@@ -1,0 +1,278 @@
+{
+  "template_slot": 4,
+  "message_count": 1,
+  "media_group_id": null,
+  "messages": [
+    {
+      "raw_message": {
+        "message_id": 4,
+        "date": "2026-12-12T09:27:52+00:00",
+        "chat": {
+          "id": 1964440203,
+          "type": "private",
+          "username": "lywon",
+          "first_name": "𝙻𝚢𝚠𝚘𝚗"
+        },
+        "from_user": {
+          "id": 1964440203,
+          "is_bot": false,
+          "first_name": "𝙻𝚢𝚠𝚘𝚗",
+          "username": "lywon",
+          "language_code": "ru",
+          "is_premium": true
+        },
+        "caption": "☂️название:Horny Union\n🧩OS:#Win #Android\n🗂Версия:v0.22.01\n🗣Язык:#Eng #Rus\n🔖[Скриншоты]\n📑Описание:\nПесочница с интерактивными секс-сценами, находящаяся на ранней стадии разработки. Секс-сцены анимированы, озвучены и интерактивны. Сейчас в игре множество персонажей — DVa, Мирко, Принцесса Пич, Макима, Зельда — и мы регулярно добавляем новых! Мы также работаем над новыми секс-сценами, игрушками, костюмами и множеством других функций.\n💈Жанр:#2DCG #MaleProtagonist #Harem #VaginalSex #AnalSex #Animated #Parody\n[Наш Чат] - https://t.me/+fXPH0lWZcnQyZDhi",
+        "caption_entities": [
+          {
+            "type": "bold",
+            "offset": 11,
+            "length": 11
+          },
+          {
+            "type": "hashtag",
+            "offset": 28,
+            "length": 4
+          },
+          {
+            "type": "hashtag",
+            "offset": 33,
+            "length": 8
+          },
+          {
+            "type": "hashtag",
+            "offset": 67,
+            "length": 4
+          },
+          {
+            "type": "hashtag",
+            "offset": 72,
+            "length": 4
+          },
+          {
+            "type": "text_link",
+            "offset": 79,
+            "length": 11,
+            "url": "https://telegra.ph/Horny-Union-07-01"
+          },
+          {
+            "type": "blockquote",
+            "offset": 103,
+            "length": 336
+          },
+          {
+            "type": "hashtag",
+            "offset": 447,
+            "length": 5
+          },
+          {
+            "type": "hashtag",
+            "offset": 453,
+            "length": 16
+          },
+          {
+            "type": "hashtag",
+            "offset": 470,
+            "length": 6
+          },
+          {
+            "type": "hashtag",
+            "offset": 477,
+            "length": 11
+          },
+          {
+            "type": "hashtag",
+            "offset": 489,
+            "length": 8
+          },
+          {
+            "type": "hashtag",
+            "offset": 498,
+            "length": 9
+          },
+          {
+            "type": "hashtag",
+            "offset": 508,
+            "length": 7
+          },
+          {
+            "type": "url",
+            "offset": 528,
+            "length": 30
+          }
+        ],
+        "forward_origin": {
+          "type": "channel",
+          "date": "2026-12-07T20:08:31+00:00",
+          "chat": {
+            "id": -1004320848069,
+            "type": "channel",
+            "title": "Хентай игры | Kurumi Games",
+            "username": "hentaigameskurumi"
+          },
+          "message_id": 339,
+          "author_signature": "KurumiMentality"
+        },
+        "photo": [
+          {
+            "file_id": "AgACAgIAAxkBAAMEax0TmKj6YpnfiZnZRANLn5pqUJMAAj8uaxv4AblI4lGr_lFjkPABAAMCAANzAAM9BA",
+            "file_unique_id": "AQADPy5rG_gBuUh4",
+            "width": 90,
+            "height": 36,
+            "file_size": 1293
+          },
+          {
+            "file_id": "AgACAgIAAxkBAAMEax0TmKj6YpnfiZnZRANLn5pqUJMAAj8uaxv4AblI4lGr_lFjkPABAAMCAANtAAM9BA",
+            "file_unique_id": "AQADPy5rG_gBuUhy",
+            "width": 320,
+            "height": 128,
+            "file_size": 18737
+          },
+          {
+            "file_id": "AgACAgIAAxkBAAMEax0TmKj6YpnfiZnZRANLn5pqUJMAAj8uaxv4AblI4lGr_lFjkPABAAMCAAN4AAM9BA",
+            "file_unique_id": "AQADPy5rG_gBuUh9",
+            "width": 800,
+            "height": 320,
+            "file_size": 80385
+          },
+          {
+            "file_id": "AgACAgIAAxkBAAMEax0TmKj6YpnfiZnZRANLn5pqUJMAAj8uaxv4AblI4lGr_lFjkPABAAMCAAN5AAM9BA",
+            "file_unique_id": "AQADPy5rG_gBuUh-",
+            "width": 1280,
+            "height": 512,
+            "file_size": 168843
+          },
+          {
+            "file_id": "AgACAgIAAxkBAAMEax0TmKj6YpnfiZnZRANLn5pqUJMAAj8uaxv4AblI4lGr_lFjkPABAAMCAAN3AAM9BA",
+            "file_unique_id": "AQADPy5rG_gBuUh8",
+            "width": 2560,
+            "height": 1024,
+            "file_size": 496628
+          }
+        ]
+      },
+      "message_id": 4,
+      "date": "2026-12-12T09:27:52+00:00",
+      "media_group_id": null,
+      "text": null,
+      "caption": "☂️название:Horny Union\n🧩OS:#Win #Android\n🗂Версия:v0.22.01\n🗣Язык:#Eng #Rus\n🔖[Скриншоты]\n📑Описание:\nПесочница с интерактивными секс-сценами, находящаяся на ранней стадии разработки. Секс-сцены анимированы, озвучены и интерактивны. Сейчас в игре множество персонажей — DVa, Мирко, Принцесса Пич, Макима, Зельда — и мы регулярно добавляем новых! Мы также работаем над новыми секс-сценами, игрушками, костюмами и множеством других функций.\n💈Жанр:#2DCG #MaleProtagonist #Harem #VaginalSex #AnalSex #Animated #Parody\n[Наш Чат] - https://t.me/+fXPH0lWZcnQyZDhi",
+      "entities": [
+        {
+          "type": "bold",
+          "offset": 11,
+          "length": 11,
+          "fragment": "Horny Union"
+        },
+        {
+          "type": "hashtag",
+          "offset": 28,
+          "length": 4,
+          "fragment": "#Win"
+        },
+        {
+          "type": "hashtag",
+          "offset": 33,
+          "length": 8,
+          "fragment": "#Android"
+        },
+        {
+          "type": "hashtag",
+          "offset": 67,
+          "length": 4,
+          "fragment": "#Eng"
+        },
+        {
+          "type": "hashtag",
+          "offset": 72,
+          "length": 4,
+          "fragment": "#Rus"
+        },
+        {
+          "type": "text_link",
+          "offset": 79,
+          "length": 11,
+          "url": "https://telegra.ph/Horny-Union-07-01",
+          "fragment": "[Скриншоты]"
+        },
+        {
+          "type": "blockquote",
+          "offset": 103,
+          "length": 336,
+          "fragment": "Песочница с интерактивными секс-сценами, находящаяся на ранней стадии разработки. Секс-сцены анимированы, озвучены и интерактивны. Сейчас в игре множество персонажей — DVa, Мирко, Принцесса Пич, Макима, Зельда — и мы регулярно добавляем новых! Мы также работаем над новыми секс-сценами, игрушками, костюмами и множеством других функций."
+        },
+        {
+          "type": "hashtag",
+          "offset": 447,
+          "length": 5,
+          "fragment": "#2DCG"
+        },
+        {
+          "type": "hashtag",
+          "offset": 453,
+          "length": 16,
+          "fragment": "#MaleProtagonist"
+        },
+        {
+          "type": "hashtag",
+          "offset": 470,
+          "length": 6,
+          "fragment": "#Harem"
+        },
+        {
+          "type": "hashtag",
+          "offset": 477,
+          "length": 11,
+          "fragment": "#VaginalSex"
+        },
+        {
+          "type": "hashtag",
+          "offset": 489,
+          "length": 8,
+          "fragment": "#AnalSex"
+        },
+        {
+          "type": "hashtag",
+          "offset": 498,
+          "length": 9,
+          "fragment": "#Animated"
+        },
+        {
+          "type": "hashtag",
+          "offset": 508,
+          "length": 7,
+          "fragment": "#Parody"
+        },
+        {
+          "type": "url",
+          "offset": 528,
+          "length": 30,
+          "fragment": "https://t.me/+fXPH0lWZcnQyZDhi"
+        }
+      ],
+      "has_protected_content": null,
+      "forward_origin": {
+        "type": "channel",
+        "date": "2026-12-07T20:08:31+00:00",
+        "chat": {
+          "id": -1004320848069,
+          "type": "channel",
+          "title": "Хентай игры | Kurumi Games",
+          "username": "hentaigameskurumi"
+        },
+        "message_id": 339,
+        "author_signature": "KurumiMentality"
+      },
+      "media": {
+        "type": "photo",
+        "file_id": "AgACAgIAAxkBAAMEax0TmKj6YpnfiZnZRANLn5pqUJMAAj8uaxv4AblI4lGr_lFjkPABAAMCAAN3AAM9BA",
+        "file_unique_id": "AQADPy5rG_gBuUh8",
+        "width": 2560,
+        "height": 1024,
+        "file_size": 496628
+      },
+      "media_download": {
+        "downloaded": true,
+        "file": "media/01_photo.jpg"
+      }
+    }
+  ]
+}
