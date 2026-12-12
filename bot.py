@@ -2551,7 +2551,11 @@ def _extract_screenshot_urls(raw_html: str, base_url: str, details: bool = False
             return int(value) if value.isdigit() else 0
         # Size alone is not evidence of gameplay. Unlabelled article images must
         # pass visual verification too; generic chrome is never a candidate.
-        article_image = bool(direct_link and img.find_parent(["main", "article"]))
+        # itch.io embeds illustrations and unlabelled frames in the game body.
+        # These require visual verification even on a matching publisher page.
+        itch_body = ((urlsplit(base_url).hostname or "").endswith(".itch.io")
+                     and img.find_parent(class_="formatted_description") is not None)
+        article_image = itch_body or bool(direct_link and img.find_parent(["main", "article"]))
         if not explicit and not article_image and not (dimension("width") >= 600 and dimension("height") >= 300):
             continue
         url = next((u for value in candidates if (u := image_url(value))), "")
@@ -2559,7 +2563,7 @@ def _extract_screenshot_urls(raw_html: str, base_url: str, details: bool = False
             cover = re.search(r"(?:^|[ /_-])(?:capsule|cover|banner|poster|boxart|header)(?:[._ /-]|$)",
                               str(img.get("alt", "")) + " " + url, re.I)
             if not cover:
-                (found if explicit else fallback).append(url)
+                (found if explicit and not itch_body else fallback).append(url)
     # Some stores use text links or CSS thumbnails instead of img elements.
     for tag in soup.select("a[href], [data-screenshot], [data-full-image]"):
         if tag.find_parent(["aside", "nav", "footer", "header"]) or tag.find("img"):
@@ -2754,6 +2758,14 @@ def _source_score(item: dict, name: str, user_source: bool = False) -> int:
     return score
 
 
+# Confirmed developer pages supplement search results. Never publish a page as a gallery.
+_PUBLISHER_PAGES = {"clause love": "https://snakerser.itch.io/clauselove"}
+
+
+def _publisher_page(name):
+    return _PUBLISHER_PAGES.get(" ".join(re.findall(r"\w+", name.casefold())))
+
+
 async def _collect_sources(name: str, source_url: Any = "", search_round: int = 0,
                            extra_queries: Optional[List[str]] = None, *, quick=False) -> List[dict]:
     """source_url — одна ссылка (str) или список ссылок, указанных пользователем."""
@@ -2795,6 +2807,10 @@ async def _collect_sources(name: str, source_url: Any = "", search_round: int = 
         ]))
 
     merged: Dict[str, dict] = {}
+    publisher = _publisher_page(clean_name)
+    if publisher:
+        merged[publisher] = {"title": "", "url": publisher, "snippet": "",
+                             "search_query": "publisher", "_score": 9000}
     for idx, user_url in enumerate(user_urls):
         normalized = user_url.split("#", 1)[0]
         merged[normalized] = {
@@ -3674,6 +3690,7 @@ async def upload_screenshots_to_skrini(title: str, candidates: List[dict],
     if not SKRINI_ENABLED or not candidates:
         return "", 0, "Скриншоты не найдены на доступных страницах."
     accepted, fingerprints, seen_urls = [], set(), set()
+    approved_count = 0
     rejected_by_service = False
     async with httpx.AsyncClient(timeout=30.0) as client:
         # Continue past dead URLs and rejected images instead of slicing the first six.
@@ -3714,6 +3731,7 @@ async def upload_screenshots_to_skrini(title: str, candidates: List[dict],
                     rejected_by_service = True
                     # Keep collecting source-grounded gallery frames in later batches.
             indices.sort()
+            approved_count += len(indices)
             for i in indices:
                 candidate = valid[i]
                 original = _original_image_data_url(candidate["raw"])
@@ -3734,8 +3752,18 @@ async def upload_screenshots_to_skrini(title: str, candidates: List[dict],
             if len(accepted) >= SKRINI_MAX_SCREENSHOTS:
                 break
     if not accepted:
-        reason = ("Сервис проверки скриншотов недоступен." if rejected_by_service else
-                  "Нет проверенных скриншотов этой игры.")
+        if approved_count:
+            reason = "Скриншоты проверены, но оригиналы недоступны для галереи."
+        elif rejected_by_service:
+            reason = "Сервис проверки скриншотов недоступен."
+        elif not seen_urls:
+            reason = "Нашёл ссылки, но изображения не скачались."
+        elif not fingerprints:
+            reason = "Скачанные картинки слишком маленькие или не читаются."
+        else:
+            reason = "Проверка не подтвердила кадры из игры."
+        logging.info("Gallery for %s: links=%d downloaded=%d valid=%d approved=%d",
+                     title, len(candidates), len(seen_urls), len(fingerprints), approved_count)
         return "", 0, reason
     link = await _publish_data_urls_to_skrini(title, accepted)
     if not link:
@@ -4138,6 +4166,9 @@ async def _screenshot_candidates(name: str, sources: List[dict], ai: dict, searc
         # Check actual galleries first; social covers cannot consume the pool.
         return sorted(result, key=lambda c: not c["trusted_gallery"])
     candidates = collect(sources)
+    publisher = _publisher_page(name)
+    if candidates and publisher and any(c["page"] == publisher for c in candidates):
+        return sorted(candidates, key=lambda c: (not c["trusted_gallery"], c["page"] != publisher))[:36]
     if not any(c["trusted_gallery"] for c in candidates) or (not quick and len(candidates) < SKRINI_MAX_SCREENSHOTS):
         try:
             plain = " ".join(re.findall(r"\w+", name))
@@ -4145,11 +4176,18 @@ async def _screenshot_candidates(name: str, sources: List[dict], ai: dict, searc
                         f'"{name}" site:store.steampowered.com'] if search_round == 0 else
                        [f'{plain} gameplay screenshots visual novel', f'{plain} скриншоты игры',
                         f'{plain} in game screenshots developer', f'{plain} game images itch.io'])
+            if search_round >= 2:
+                compact = re.sub(r"\s*:\s*", ":", name)
+                queries = [f'"{compact}" site:itch.io', f'"{compact}" screenshots',
+                           f'"{plain}" gameplay gallery'] if search_round % 2 == 0 else [
+                           f'{plain} game screenshots site:store.steampowered.com',
+                           f'{plain} game screenshots site:gamejolt.com',
+                           f'{plain} скриншоты геймплей']
             extra = await _collect_sources(name, "", search_round, extra_queries=queries, quick=quick)
             candidates = collect(sources + extra)
         except Exception as exc:
             logging.warning("Gallery search failed: %s", type(exc).__name__)
-    return candidates[:36]
+    return sorted(candidates, key=lambda c: (not c["trusted_gallery"], c["page"] != publisher))[:36]
 
 
 class _SilentPreparationStatus:
@@ -4249,11 +4287,27 @@ async def _resume_post(bot, chat_id, draft, payload):
         draft.data.pop("_gallery_error", None)
         draft.data.pop("_ai_warning", None)
         research = payload.get("research") or {}
+        name = draft.data.get("name", "")
+        sources = list(research.get("sources") or [])
+        if not draft.data.get("_gallery_sources"):
+            # Refresh the original pages, including explicit source links even on old drafts.
+            urls = list(draft.data.get("source_urls") or [])
+            _add_unique(urls, draft.data.get("_ai_sources") or [])
+            _add_unique(urls, payload.get("gallery_pages") or [])
+            publisher = _publisher_page(name)
+            for url in [*urls, publisher]:
+                if url:
+                    _PAGE_CACHE.pop(url.split("#", 1)[0], None)
+            if urls or publisher:
+                _queue_stage("🔎 Проверяю исходные страницы")
+                fresh = await _safe_research_step(
+                    _collect_sources(name, urls, 1, quick=True), QUICK_SOURCES, [], "Refresh sources")
+                sources = fresh + sources
         attempt = int(draft.data.get("_gallery_round", 0)) + 1
         draft.data["_gallery_round"] = attempt
         await _finish_post_screenshots(
             bot, draft, draft.data, payload, search_name=draft.data.get("name", ""),
-            sources=research.get("sources", []), ai=payload.get("metadata", {}),
+            sources=sources, ai=payload.get("metadata", {}),
             vision=research.get("vision", {}), search_round=attempt * 2, quick=True)
         _require_gallery(draft)
     return await _run_stage("📤 Отправляю готовые шаблоны",
@@ -4277,6 +4331,10 @@ async def _prepare_known_post(bot, chat_id, draft):
                                 QUICK_SOURCES, [], "Post sources"),
             _safe_research_step(_search_cheats_evidence(name), 3, "", "Cheats")
             if need_facts and not base.get("cheats") else asyncio.sleep(0, result=""))
+
+    if sources:
+        _queue_save_part("gallery_pages", [s["url"] for s in sources if s.get("url") and
+                         (s.get("_user") or _page_matches_game(name, s))][:8])
 
     async def facts():
         if not need_facts:
