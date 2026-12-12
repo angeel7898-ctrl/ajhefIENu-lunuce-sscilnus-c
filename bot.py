@@ -1294,39 +1294,19 @@ def parse_caption(text: str) -> dict:
     return data
 
 
-BLOCKED_TAGS = {"групповойсекс", "эротика", "хентай"}
+BLOCKED_TAGS = {"групповойсекс", "вн", "vn", "18", "18плюс", "18plus", "xxx",
+                "секс", "sex", "sexgames", "сексигры", "эроге", "eroge", "длявзрослых",
+                "игрыдлявзрослых", "игры18", "18игры"}
 
 
 def tag_allowed(value: str) -> bool:
-    key = re.sub(r"[\s_#-]+", "", str(value)).casefold()
-    return key not in BLOCKED_TAGS
+    key = re.sub(r"[^а-яёa-z0-9]", "", str(value).casefold())
+    return bool(key) and key not in BLOCKED_TAGS and not re.search(
+        r"(?<!с)порн|[хx]ент[аэ]й|porn|hentai|эроти|erotic|nsfw|adult|игрыдлявзрослых", key)
 
 
-def filter_tags(raw: str) -> str:
-    return ", ".join(part.strip() for part in re.split(r"[,;\n#]+", raw or "")
-                     if part.strip() and tag_allowed(part))
-
-
-def normalize_tag_piece(value: str) -> str:
-    if not tag_allowed(value):
-        return ""
-    value = value.strip().lstrip("#")
-    replacements = {
-        "2d": "2Д",
-        "2д": "2Д",
-        "android": "Андроид",
-        "русский": "Русский",
-        "russian": "Русский",
-    }
-    value = replacements.get(value.lower(), value)
-    value = re.sub(r"\s+", "_", value)
-    return value
-
-
-GENRE_TAGS = ["Платформер", "Новелла", "Симулятор", "Рпг"]
-GG_TAGS = {"женщина": "ГГженщина", "мужчина": "ГГмужчина"}
 FIRST_TAG = "2Д"
-MAX_DB_TAGS = 5
+MAX_POST_TAGS = 12
 TAGS_DB_PATH = Path(__file__).resolve().parent / "tags_db.txt"
 _tags_db_cache: Dict[str, Any] = {"mtime": None, "tags": []}
 
@@ -1359,8 +1339,27 @@ def load_tags_db() -> List[str]:
     return list(tags)
 
 
-def _tag_key(value: str) -> str:
-    return re.sub(r"[\s_]+", " ", str(value).strip().lstrip("#")).strip().lower()
+def _tag_key(value):
+    return re.sub(r"[\s_#-]+", "", str(value).casefold().replace("ё", "е"))
+
+
+_TAG_ALIASES = {
+    "2d": "2Д", "ггдевушка": "ГГженщина", "оффис": "Офис", "породия": "Пародия",
+    "милф": "Милфы", "милфа": "Милфы", "анимация": "Анимации", "сон": "ВоСне",
+    "пиксельная": "Пиксель", "пиксельарт": "Пиксель", "pixelart": "Пиксель",
+    "головоломка": "Головоломки", "puzzle": "Головоломки", "rpg": "Рпг",
+    "визуальнаяновелла": "Новелла", "visualnovel": "Новелла", "platformer": "Платформер",
+    "монстродевочка": "Монстродевочки", "миниигра": "МиниИгры", "bdsm": "БДСМ",
+    "разработка": "ВРазработке", "english": "Английский", "eng": "Английский",
+}
+
+
+def _tag_dictionary():
+    db = {_tag_key(tag): tag for tag in load_tags_db()}
+    for alias, target in _TAG_ALIASES.items():
+        if _tag_key(target) in db:
+            db.setdefault(alias, db[_tag_key(target)])
+    return db
 
 
 def protagonist_tag(value) -> str:
@@ -1370,63 +1369,69 @@ def protagonist_tag(value) -> str:
             "male": "ГГмужчина", "man": "ГГмужчина", "boy": "ГГмужчина", "ггмужчина": "ГГмужчина"}.get(clean, "")
 
 
-def build_tags(ai_genre: Any, ai_tags: Any, ai_gg: Any = "") -> str:
-    """2Д (всегда первым) + жанр из 4 вариантов + теги ТОЛЬКО из базы."""
+def _tag_parts(raw, db):
+    for item in raw if isinstance(raw, list) else [raw]:
+        if isinstance(item, str):
+            for part in re.split(r"[,;\n#]+", item):
+                tag = db.get(_tag_key(part))
+                if tag and tag_allowed(part):
+                    yield tag
+
+
+def _story_tags(description):
+    """Use explicit details when the model returns too little."""
+    patterns = {
+        "Пиксель": r"пиксельн\w* (?:график|стил|арт)\w*|пиксель[- ]арт",
+        "Монахиня": r"монахин[яиеую]",
+        "Гоблины": r"гоблин(?:ов|ами|ы|а)?",
+        "Демоны": r"демон(?:ов|ами|ы|а)?",
+        "Суккуб": r"суккуб(?:ов|ами|ы|а)?",
+        "Рыбалка": r"рыбалк[аеиу]",
+        "Офис": r"офис(?:е|а|ом)?",
+        "Ферма": r"ферм[аыуе]",
+        "МиниИгры": r"мини[- ]?игр[аыуе]",
+        "Головоломки": r"головоломк\w*",
+        "Монстры": r"монстр(?:ы|ов|ами|ам|а|ом)?|чудовищ\w*",
+        "Романтика": r"романтик[аиу]|романтическ\w* отношения",
+        "Ведьма": r"ведьм[ауые]?",
+        "Эльф": r"эльф(?:ы|ов|ами|а|ийк[ауи])?",
+    }
+    text = str(description or "").casefold()
+    return [tag for tag, pattern in patterns.items()
+            if re.search(rf"\b(?<!без )(?<!нет )(?<!не )(?:{pattern})\b", text)]
+
+
+def _select_tags(sources, gg="", db=None):
+    db = _tag_dictionary() if db is None else db
     result = [FIRST_TAG]
-    genre_map = {g.lower(): g for g in GENRE_TAGS}
-    genre = genre_map.get(_tag_key(ai_genre or ""))
-    if _tag_key(ai_genre or "") == "rpg":
-        genre = "Рпг"
-    if genre:
-        result.append(genre)
-    db_map = {_tag_key(t): t for t in load_tags_db()}
-    raw = ai_tags if isinstance(ai_tags, list) else re.split(r"[,;\n]+", str(ai_tags or ""))
-    used = {_tag_key(x) for x in result}
-    extra = 0
-    for item in raw:
-        key = _tag_key(item)
-        if tag_allowed(item) and key in db_map and key not in used:
-            result.append(db_map[key])
-            used.add(key)
-            extra += 1
-            if extra >= MAX_DB_TAGS:
-                break
-    gg = protagonist_tag(ai_gg)
-    if gg:
-        result.append(gg)  # тег пола ГГ всегда в самом конце
-    return ", ".join(result)
+    hero = db.get(_tag_key(protagonist_tag(gg)))
+    for source in sources:
+        for tag in _tag_parts(source, db):
+            if tag in ("ГГженщина", "ГГмужчина"):
+                hero = hero or tag
+            elif tag not in result:
+                result.append(tag)
+    if hero:
+        result.insert(1, hero)
+    return result[:MAX_POST_TAGS]
 
 
-def build_rich_tags(genre: Any, tags: Any, gg: Any = "") -> str:
-    """Expanded tags for the pink layout; new names are allowed, not invented facts."""
-    category = primary_genre({"genre": genre})
-    result = [FIRST_TAG] + ([category] if category != "Не определён" else [])
-    raw = tags if isinstance(tags, list) else re.split(r"[,;\n#]+", str(tags or ""))
-    seen = {x.casefold() for x in result}
-    for item in raw:
-        tag = normalize_tag_piece(str(item))[:45]
-        if tag and tag.casefold() not in seen and not tag.lower().startswith("гг"):
-            seen.add(tag.casefold())
-            result.append(tag)
-        if len(result) >= 26:
-            break
-    protagonist = protagonist_tag(gg)
-    if protagonist:
-        result.append(protagonist)
-    return ", ".join(result)
+def post_tags(data, ai):
+    db = _tag_dictionary()
+    genre = primary_genre(data)
+    sources = [genre if genre != "Не определён" else data.get("genre"), data.get("tags")]
+    if "Английский" in display_languages(_list_to_text(data.get("language"))):
+        sources.append("Английский")
+    if _tag_key(data.get("status")) in {"вразработке", "разработка", "ongoing", "inprogress"}:
+        sources.append("ВРазработке")
+    sources.extend([ai.get("tags"), ai.get("tags_rich"), ai.get("cover_tags"),
+                    _story_tags(data.get("description"))])
+    return ", ".join(_select_tags(sources, data.get("protagonist"), db))
 
 
-def hashtags(raw: str) -> str:
-    """#2Д всегда стоит первым, даже если теги пустые или заданы вручную."""
-    parts = re.split(r"[,;\n#]+", raw or "")
-    result = [f"#{FIRST_TAG}"]
-    seen = {FIRST_TAG.lower()}
-    for part in parts:
-        tag = normalize_tag_piece(part)
-        if tag and tag.lower() not in seen:
-            seen.add(tag.lower())
-            result.append(f"#{esc(tag)}")
-    return " ".join(result)
+def hashtags(raw, gg=""):
+    # Recheck old queue records and manual edits against the current dictionary.
+    return " ".join("#" + esc(tag) for tag in _select_tags([raw], gg))
 
 
 LANGUAGE_META = {
@@ -2340,7 +2345,7 @@ def template_values(d: dict, screenshots_url: str = "", samples=None) -> dict:
         "status": status_tag(d.get("status", "")),
         "language": language_with_flags(d.get("language", "")),
         "platform": "#Android" if "#" in (samples or {}).get("platform", "") else "Android",
-        "tags": hashtags(d.get("tags", "")),
+        "tags": hashtags(d.get("tags", ""), d.get("protagonist")),
         "description": esc(d.get("description") or "—"),
         "cheats": esc(d.get("cheats") or "—"),
         "rating": esc(d.get("rating") or "—"),
@@ -2348,10 +2353,6 @@ def template_values(d: dict, screenshots_url: str = "", samples=None) -> dict:
         "screenshots": make_link("Скриншоты", screenshots_url),
     }
 
-    gg = protagonist_tag(d.get("protagonist"))
-    if gg:
-        values["tags"] = re.sub(r"#ГГ(?:женщина|мужчина)\b", "", values["tags"], flags=re.I).strip()
-        values["tags"] = re.sub(r" +", " ", values["tags"]) + " #" + gg
     if samples is not None:
         if "language" in samples:
             values["language"] = language_for_sample(d.get("language", ""), samples["language"])
@@ -2369,8 +2370,8 @@ def template_values(d: dict, screenshots_url: str = "", samples=None) -> dict:
                     tags = [tag.lstrip("#") for tag in html.unescape(values["tags"]).split() if tag.startswith("#")]
                     if tags:
                         parts = tags
-                        if genre != "Не определён" and genre.casefold() not in {tag.casefold() for tag in tags}:
-                            parts.insert(0, genre)
+                        if genre != "Не определён":
+                            parts = _select_tags([genre, values["tags"]], d.get("protagonist"))
             elif key == "status":
                 parts = [str(d.get(key) or "—").strip().lstrip("#")]
             else:
@@ -3287,6 +3288,8 @@ async def _groq_vision_clues(bot: Bot, name: str, photo_ids: List[str]) -> dict:
         "Дай 3-4 разных поисковых запроса по самым отличительным деталям, включая английский "
         "вариант при уместности. Общие слова Save/Load/Settings не годятся. "
         "Если это скриншот поста Telegram, перепиши в visible_text видимые подписи и значения версии, языка, платформы, жанра, тегов и описания. Не включай шапку канала, рекламу и интерфейс Telegram. Скрытые адреса ссылок по картинке не угадывай. Не выдумывай неразборчивый текст. visible_text до 1800 символов. "
+        "В visual_tags укажи только явно видимые признаки игры из списка. Не определяй пол героя по обложке, не описывай волосы и глаза. "
+        f"Список: {', '.join(load_tags_db())}. "
         "Верни компактный JSON: "
         '{"visible_title":"","visible_version":"","ui_language":"",'
         '"character_names":[],"distinctive_phrases":[],"candidate_titles":[], '
@@ -3375,17 +3378,16 @@ async def _groq_text_extract(name: str, sources: List[dict], vision: dict, cheat
 Языки верни русскими названиями. Платформы — русскими названиями.
 Статус: только «В разработке», «Завершена», «Заброшена» или пусто.
 Жанр: укажи РОВНО ОДИН основной игровой жанр: RPG, Платформер, Новелла, Симулятор, Стратегия, Головоломка, Экшен, Квест, Приключение, Шутер или Гонки. Выбирай по подтверждённому игровому процессу; 2Д, романтика, темы и пол героя не являются жанром. RPG Maker — название движка, а не доказательство жанра РПГ. РПГ выбирай только при подтверждённой ролевой механике: развитие персонажа, характеристики, бои или задания. Диалоги и выборы без такой механики — Новелла; управление заведением или процессом — Симулятор; прыжки по уровням — Платформер. Не копируй жанр из образца поста, старых тегов или другой игры. Если жанр неизвестен — пустая строка.
-Теги: выбирай ТОЛЬКО из TAG DATABASE ниже, копируй написание точь-в-точь. Ничего не придумывай и не переводи. Бери только те, что реально подтверждаются описанием/источниками/скриншотами (до 5 штук). Если подходящих нет — верни пустой список. Не добавляй в tags жанр и тег 2Д (их добавит код).
-Не включай в tags и tags_rich теги ГрупповойСекс, Эротика и Хентай, включая варианты с пробелами и подчёркиваниями. Дополнительно верни tags_rich — отдельный расширенный набор тегов для розового шаблона. Придумывай подходящие русские названия хештегов: база здесь только ориентир, ограничение пятью тегами не действует. Ориентир 12–25 разнообразных тегов, если хватает сведений. Охвати сеттинг, атмосферу, графику (например, Пиксель), места (Бар), отношения (Романтика, Свидание), механики (Загадки) и явно подтверждённые особенности персонажей. Разрешены разговорные названия вроде БольшаяЖопа, БольшаяГрудь, БольшиеФормы, когда они относятся к персонажам игры. Примеры — не обязательные теги: не копируй Дождь/Бар/Пиксель из старого поста в любую игру. Разрешено придумывать названия тегов, но не факты об игре; если фактов мало, тегов может быть меньше. Без дублей, без #, без жанра, 2Д и пола героя (их добавит код).\nГГ: пол главного героя — строго «женщина» или «мужчина», только если это явно следует из источников/скриншотов; если неясно, не задан (игрок выбирает) или героя нет — пустая строка.
+Теги: сопоставь описание игры, исходный пост, визуальные подсказки и источники с TAG DATABASE. В tags верни только точные названия из базы без #, начиная с самых характерных. Выбери 6–9 при наличии доказательств, иначе меньше. Не дополняй список произвольными деталями внешности, цветом волос или глаз. Не угадывай язык, статус, цензуру или пол по картинке. Не включай 2Д и пол героя, их добавит код.\nГГ: пол главного героя — строго «женщина» или «мужчина», только если это явно следует из источников/скриншотов; если неясно, не задан (игрок выбирает) или героя нет — пустая строка.
 Реакция: придумай короткую (1-2 предложения) неформальную живую реплику админа игрового Telegram-канала об этой игре — на русском, без спойлеров, без хэштегов, в духе "затягивает" / "стоит попробовать" и т.п. Не придумывай факты об игре, которых нет в доказательствах, — только общее эмоциональное впечатление.
 Читы: используй CHEATS EVIDENCE ниже. Если там реально есть чит-коды, комбинации клавиш или названия чит-менюшек для именно этой игры — кратко перечисли их (1-3 строки). Если ничего конкретного и относящегося к этой игре не нашлось — верни пустую строку, ничего не выдумывай.
 Верни ТОЛЬКО JSON:
-{"name":"","version":"","language":[],"status":"","platform":[],"genre":"","protagonist":"","tags":[],"tags_rich":[],"description":"","reaction":"","cheats":"","confidence":{"name":0,"version":0,"language":0,"status":0,"platform":0,"tags":0,"description":0},"best_source_url":"","source_urls":[]}
+{"name":"","version":"","language":[],"status":"","platform":[],"genre":"","protagonist":"","tags":[],"description":"","reaction":"","cheats":"","confidence":{"name":0,"version":0,"language":0,"status":0,"platform":0,"tags":0,"description":0},"best_source_url":"","source_urls":[]}
 confidence — целое 0..100. source_urls — до 4 URL реально использованных источников."""
     user = (
         f"Название от пользователя: {name}\n\n"
         f"VISUAL CLUES JSON:\n{vision_json}\n\n"
-        f"TAG DATABASE (выбирай теги только отсюда):\n{tag_db_text}\n\n"
+        f"TAG DATABASE (только для поля tags):\n{tag_db_text}\n\n"
         f"CHEATS EVIDENCE:\n{cheats_evidence or '(ничего не найдено)'}\n\n"
         f"WEB EVIDENCE:\n{web_context}"
     )
@@ -3408,7 +3410,7 @@ confidence — целое 0..100. source_urls — до 4 URL реально ис
             payload["messages"][1]["content"] = (
                 f"Название от пользователя: {name}\n\n"
                 f"VISUAL CLUES JSON:\n{vision_json}\n\n"
-                f"TAG DATABASE (выбирай теги только отсюда):\n{tag_db_text}\n\n"
+                f"TAG DATABASE (только для поля tags):\n{tag_db_text}\n\n"
                 f"CHEATS EVIDENCE:\n{cheats_evidence or '(ничего не найдено)'}\n\n"
                 f"WEB EVIDENCE:\n{_compact_web_context(sources, 3200)}"
             )
@@ -3454,11 +3456,7 @@ def _merge_ai_data(base: dict, ai: dict) -> dict:
             merged[field] = value
     if "protagonist" not in provided:
         merged["protagonist"] = str(ai.get("protagonist") or "").strip()
-    if "tags" not in provided:
-        merged["tags"] = build_tags(ai.get("genre"), ai.get("tags"), ai.get("protagonist"))
-        merged["tags_rich"] = build_rich_tags(ai.get("genre"), ai.get("tags_rich") or ai.get("tags"), ai.get("protagonist"))
-    else:
-        merged["tags_rich"] = merged.get("tags", "")
+    merged["tags"] = merged["tags_rich"] = post_tags(merged, ai)
     merged["_ai_confidence"] = ai.get("confidence") if isinstance(ai.get("confidence"), dict) else {}
     merged["_ai_source"] = str(ai.get("best_source_url") or "").strip()
     source_urls = ai.get("source_urls") if isinstance(ai.get("source_urls"), list) else []
@@ -4347,7 +4345,8 @@ async def _prepare_known_post(bot, chat_id, draft):
     active = _QUEUE_ACTIVE.get()
     saved = active[0].payload(active[1]) if active else {}
     supplied_gallery = base.get('_gallery_sources') or base.get('screenshots_url')
-    need_facts = GROQ_API_KEYS and (_missing_metadata(base, {}) or not base.get('cheats'))
+    tag_count = len(set(_tag_parts(base.get("tags"), _tag_dictionary())))
+    need_facts = GROQ_API_KEYS and (_missing_metadata(base, {}) or not base.get('cheats') or tag_count < 6)
     sources, cheats = [], ''
     if need_facts or (SKRINI_ENABLED and not supplied_gallery):
         _queue_stage("🔎 Проверяю источники")
@@ -4369,7 +4368,7 @@ async def _prepare_known_post(bot, chat_id, draft):
             _groq_text_extract(name, sources, {"user_post": {k: base[k] for k in
                 ("name", "language", "genre", "version", "description", "tags") if base.get(k)}},
                 cheats_evidence=cheats),
-            QUICK_METADATA, {}, "Post metadata") if sources or cheats else {}
+            QUICK_METADATA, {}, "Post metadata")
         if not isinstance(result, dict):
             result = {}
         # A second pass is useful only for missing release information.
@@ -4387,11 +4386,15 @@ async def _prepare_known_post(bot, chat_id, draft):
 
     _queue_stage("📚 Дополняю пост")
     gallery = dict(base)
-    ai, _ = await asyncio.gather(
-        facts(), _finish_post_screenshots(bot, draft, gallery, saved,
+    ai, visual, _ = await asyncio.gather(
+        facts(),
+        _safe_research_step(_groq_vision_clues(bot, name, draft.photo_ids[:1]),
+                            min(QUICK_METADATA, 6), {}, "Cover tags")
+        if GROQ_API_KEYS and tag_count < 3 and draft.photo_ids else asyncio.sleep(0, result={}),
+        _finish_post_screenshots(bot, draft, gallery, saved,
                                           search_name=name, sources=sources, quick=True))
     try:
-        data = _merge_ai_data(gallery, ai)
+        data = _merge_ai_data(gallery, dict(ai, cover_tags=visual.get("visual_tags")))
     except (ValueError, TypeError, AttributeError):
         logging.exception("Invalid metadata, keeping the original post")
         data = gallery
@@ -4409,7 +4412,7 @@ async def _prepare_with_ai(bot: Bot, chat_id: int, draft: Draft, search_round: i
     if not GROQ_API_KEYS:
         active = _QUEUE_ACTIVE.get()
         saved = active[0].payload(active[1]) if active else {}
-        enriched = dict(draft.data)
+        enriched = _merge_ai_data(draft.data, {})
         await _finish_post_screenshots(bot, draft, enriched, saved)
         enriched['_ai_warning'] = ' '.join(filter(None, [enriched.get('_ai_warning'),
             'ИИ не настроен. Использую данные из подписи.']))
@@ -4466,7 +4469,7 @@ async def _prepare_with_ai(bot: Bot, chat_id: int, draft: Draft, search_round: i
         _queue_save_part('research', {'name': search_name, 'vision': vision,
                                       'sources': sources, 'cheats': cheats_evidence})
         _queue_save_part('metadata', ai)
-        enriched = _merge_ai_data(draft.data, ai)
+        enriched = _merge_ai_data(draft.data, dict(ai, cover_tags=vision.get("visual_tags")))
         if vision.get("images_read", 3) < vision.get("images_total", 3):
             enriched["_ai_warning"] = "Часть фото не прочитана из-за ошибки или лимита сервиса. Проверь найденную игру."
         if ai.get("_language_note"):
