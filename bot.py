@@ -10,7 +10,6 @@ import os
 import re
 import shutil
 import time
-import random
 import zipfile
 import tempfile
 from contextvars import ContextVar
@@ -172,7 +171,7 @@ SKRINI_BASE_URL = os.getenv("SKRINI_BASE_URL", "https://angeel7898-ctrl.github.i
 SKRINI_FIREBASE_PROJECT_ID = os.getenv("SKRINI_FIREBASE_PROJECT_ID", "vacu-20b84").strip()
 SKRINI_MAX_SCREENSHOTS = max(1, min(int(os.getenv("SKRINI_MAX_SCREENSHOTS", "6") or 6), 20))
 FIRESTORE_BASE = f"https://firestore.googleapis.com/v1/projects/{SKRINI_FIREBASE_PROJECT_ID}/databases/(default)/documents"
-WEB_CONTEXT_CHARS = max(2500, min(int(os.getenv("WEB_CONTEXT_CHARS", "9000") or 9000), 14000))
+WEB_CONTEXT_CHARS = max(2500, min(int(os.getenv("WEB_CONTEXT_CHARS", "15000") or 15000), 22000))
 
 if not BOT_TOKEN:
     raise RuntimeError("BOT_TOKEN is empty. Put it in .env")
@@ -385,7 +384,7 @@ async def _consume_queue(bot, store):
             payload = job['payload']
             if payload.get('draft'):
                 draft = Draft(**payload['draft'])
-                operation = _run_stage("📤 Отправляю готовые шаблоны", render_draft(bot, job['chat_id'], draft), DELIVERY_STAGE_TIMEOUT)
+                operation = _resume_post(bot, job['chat_id'], draft, payload)
             else:
                 if payload.get('input_draft'):
                     draft = Draft(**payload['input_draft'])
@@ -425,7 +424,10 @@ async def _consume_queue(bot, store):
                 store.release(job['id'])
                 raise
         except Exception as exc:
-            logging.exception("Queued job %s failed", job['id'])
+            if isinstance(exc, PostError):
+                logging.info("Queued job %s deferred: %s", job['id'], exc)
+            else:
+                logging.exception("Queued job %s failed", job['id'])
             store.finish(job['id'], type(exc).__name__ + ': ' + str(exc))
             if isinstance(exc, (GalleryImportError, PostError)):
                 reason = str(exc)
@@ -982,6 +984,21 @@ def _caption_from_message(message):
             url = str(getattr(button, 'url', '') or '')
             if re.match(r'^https?://', url, re.I) and link_kind(str(button.text)) == 'screenshots':
                 links.append('Скриншоты: ' + url)
+    # Telegram blockquotes use UTF-16 offsets. Preserve their start even when
+    # a channel uses an emoji instead of a heading for the story.
+    for entity in sorted(entities, key=lambda e: e.offset, reverse=True):
+        if entity_type_value(entity) not in ('blockquote', 'expandable_blockquote'):
+            continue
+        quote = utf16_slice(text, entity.offset, entity.length)
+        if len(quote.strip()) < 18 or re.search(r'(?im)^\W*(?:язык|теги|версия|описание|геймплей|жанр|название)\s*:', quote):
+            continue
+        prefix = utf16_slice(text, 0, entity.offset)
+        prior = normalize_post(prefix)
+        if not prior.strip() or re.search(r'(?m)^(?:Описание|Читы|Реакция):', prior):
+            continue
+        if not re.search(r'(?m)^Название:', prior) and ':' in prior.splitlines()[0] and not re.search(r'(?m)^(?:Язык|Теги|Версия|Жанр):', prior):
+            continue
+        text = prefix + '\nОписание: ' + quote + '\n' + text[len(prefix) + len(quote):]
     return normalize_post(text) + ('\n' + '\n'.join(dict.fromkeys(links)) if links else '')
 
 
@@ -2281,7 +2298,7 @@ def template_values(d: dict, screenshots_url: str = "", samples=None) -> dict:
         "platform": platform_tag(d.get("platform", "")),
         "tags": hashtags(d.get("tags", "")),
         "description": esc(d.get("description") or "—"),
-        "cheats": esc(d.get("cheats") or "Нет"),
+        "cheats": esc(d.get("cheats") or "—"),
         "rating": esc(d.get("rating") or "—"),
         "genre": esc(genre),
         "screenshots": make_link("Скриншоты", screenshots_url),
@@ -2523,7 +2540,8 @@ def _extract_screenshot_urls(raw_html: str, base_url: str, details: bool = False
         srcsets = [largest(img.get("data-srcset") or img.get("srcset"))]
         if picture:
             srcsets += [largest(t.get("srcset") or t.get("data-srcset")) for t in picture.find_all("source")]
-        candidates = [img.get("data-full"), img.get("data-large_image"),
+        candidates = [img.get("data-full"), img.get("data-large_image"), img.get("data-zoom-image"),
+                      img.get("data-orig-file"), img.get("data-full-url"),
                       img.get("data-original"), direct_link] + srcsets + [
                       img.get("data-lazy-src"), img.get("data-src"), img.get("src")]
         hint = context + " " + str(img.get("alt", "")) + " " + " ".join(str(x or "") for x in candidates)
@@ -2538,7 +2556,25 @@ def _extract_screenshot_urls(raw_html: str, base_url: str, details: bool = False
             continue
         url = next((u for value in candidates if (u := image_url(value))), "")
         if url:
-            (found if explicit else fallback).append(url)
+            cover = re.search(r"(?:^|[ /_-])(?:capsule|cover|banner|poster|boxart|header)(?:[._ /-]|$)",
+                              str(img.get("alt", "")) + " " + url, re.I)
+            if not cover:
+                (found if explicit else fallback).append(url)
+    # Some stores use text links or CSS thumbnails instead of img elements.
+    for tag in soup.select("a[href], [data-screenshot], [data-full-image]"):
+        if tag.find_parent(["aside", "nav", "footer", "header"]) or tag.find("img"):
+            continue
+        context = " ".join(str(node.get("class", "")) + " " + str(node.get("id", ""))
+                           for node in [tag] + list(tag.parents)[:3])
+        if re.search(r"related|recommend|comment|advert|sidebar", context, re.I):
+            continue
+        attr = tag.get("data-screenshot") or tag.get("data-full-image")
+        if not attr and not re.search(r"screenshot|скриншот|gallery|lightbox", context, re.I):
+            continue
+        url = image_url(attr or tag.get("href"))
+        if (url and re.search(r"\.(?:jpe?g|png|webp|avif)(?:[?#]|$)", url, re.I)
+                and not re.search(r"cover|capsule|banner|poster|boxart", url, re.I)):
+            found.append(url)
     # Covers are last-resort candidates, and must still pass visual validation.
     for attrs in ({"property": "og:image"}, {"name": "twitter:image"}):
         for tag in soup.find_all("meta", attrs=attrs):
@@ -2719,7 +2755,7 @@ def _source_score(item: dict, name: str, user_source: bool = False) -> int:
 
 
 async def _collect_sources(name: str, source_url: Any = "", search_round: int = 0,
-                           extra_queries: Optional[List[str]] = None) -> List[dict]:
+                           extra_queries: Optional[List[str]] = None, *, quick=False) -> List[dict]:
     """source_url — одна ссылка (str) или список ссылок, указанных пользователем."""
     if isinstance(source_url, str):
         user_urls = extract_urls(source_url)
@@ -2753,7 +2789,8 @@ async def _collect_sources(name: str, source_url: Any = "", search_round: int = 
     query_results: List[List[dict]] = []
     if queries:
         query_results = list(await asyncio.gather(*[
-            _search_web(query, AI_WEB_RESULTS)
+            _safe_research_step(_search_web(query, AI_WEB_RESULTS), 3, [], "Quick search")
+            if quick else _search_web(query, AI_WEB_RESULTS)
             for query in queries
         ]))
 
@@ -2796,7 +2833,7 @@ async def _collect_sources(name: str, source_url: Any = "", search_round: int = 
         fetch_targets = manual + (discovered[:2] + secondary)[:AI_FETCH_PAGES]
         pages = await asyncio.gather(*[
             _safe_research_step(_fetch_page(client, x["url"], image_details=True),
-                                20, ("", []), "Page download") for x in fetch_targets])
+                                4 if quick else 20, ("", []), "Page download") for x in fetch_targets])
     for item, (page_text, image_urls) in zip(fetch_targets, pages):
         item["page_text"] = page_text
         item["image_urls"] = [x["url"] if isinstance(x, dict) else x for x in image_urls]
@@ -3170,10 +3207,10 @@ async def _vision_request(client: httpx.AsyncClient, model: str,
     content = [{"type": "text", "text": prompt}] + [
         {"type": "image_url", "image_url": {"url": url}} for url in images
     ]
-    payload = {"model": model, "temperature": 0, "max_completion_tokens": 900,
+    payload = {"model": model, "temperature": 0, "max_completion_tokens": 1600,
                "response_format": {"type": "json_object"},
                "messages": [{"role": "user", "content": content}]}
-    response = await _groq_chat_json(client, payload, cap=1000)
+    response = await _groq_chat_json(client, payload, cap=3200)
     response.raise_for_status()
     result = _extract_json_object(response.json()["choices"][0]["message"]["content"])
     if not result:
@@ -3632,7 +3669,7 @@ async def _publish_data_urls_to_skrini(title: str, data_urls: List[str]) -> str:
 
 async def upload_screenshots_to_skrini(title: str, candidates: List[dict],
                                      vision: Optional[dict] = None,
-                                     references: Optional[List[str]] = None) -> Tuple[str, int, str]:
+                                     references: Optional[List[str]] = None, *, quick=False) -> Tuple[str, int, str]:
     """Verify candidates before publishing; retain original pixels and bytes."""
     if not SKRINI_ENABLED or not candidates:
         return "", 0, "Скриншоты не найдены на доступных страницах."
@@ -3640,9 +3677,16 @@ async def upload_screenshots_to_skrini(title: str, candidates: List[dict],
     rejected_by_service = False
     async with httpx.AsyncClient(timeout=30.0) as client:
         # Continue past dead URLs and rejected images instead of slicing the first six.
+        deadline = time.monotonic() + (12 if quick else 45)
         for start in range(0, min(len(candidates), 36), 3):
+            remaining = deadline - time.monotonic()
+            if remaining <= 0 or (accepted and (remaining < 5 or not candidates[start].get("trusted_gallery"))):
+                break
             batch = candidates[start:start + 3]
-            raws = await asyncio.gather(*[_download_image(client, c["url"], referer=c.get("page", "")) for c in batch])
+            raws = await asyncio.gather(*[
+                _safe_research_step(_download_image(client, c["url"], referer=c.get("page", "")),
+                                    min(remaining, 4 if quick else 9), None, "Screenshot download")
+                for c in batch])
             valid = []
             for candidate, raw in zip(batch, raws):
                 if not raw or candidate["url"] in seen_urls:
@@ -3659,9 +3703,11 @@ async def upload_screenshots_to_skrini(title: str, candidates: List[dict],
             # in the source. Do not spend vision quota or let a model veto them.
             indices = [i for i, c in enumerate(valid) if c.get("trusted_gallery") is True]
             uncertain = [i for i, c in enumerate(valid) if c.get("trusted_gallery") is not True]
-            if uncertain:
+            if uncertain and not indices and not accepted:
                 try:
-                    checked = await _verify_screenshot_batch(title, [valid[i] for i in uncertain], vision or {}, references or [])
+                    checked = await asyncio.wait_for(
+                        _verify_screenshot_batch(title, [valid[i] for i in uncertain], vision or {}, references or []),
+                        max(.05, deadline - time.monotonic()))
                     indices += [uncertain[i] for i in checked]
                 except Exception as exc:
                     logging.warning("Optional screenshot verification unavailable: %s", type(exc).__name__)
@@ -3678,7 +3724,9 @@ async def upload_screenshots_to_skrini(title: str, candidates: List[dict],
                     # verified public URL rather than destroying quality to fit.
                     # Match the cross-origin Referer sent by the existing gallery.
                     base = urlsplit(SKRINI_BASE_URL)
-                    public_raw = await _download_image(client, candidate["url"], referer=f"{base.scheme}://{base.netloc}/")
+                    public_raw = await _safe_research_step(
+                        _download_image(client, candidate["url"], referer=f"{base.scheme}://{base.netloc}/"),
+                        max(.05, min(4, deadline - time.monotonic())), None, "Public screenshot")
                     if public_raw and public_raw == candidate["raw"]:
                         accepted.append(candidate["url"])
                 if len(accepted) >= SKRINI_MAX_SCREENSHOTS:
@@ -3686,12 +3734,12 @@ async def upload_screenshots_to_skrini(title: str, candidates: List[dict],
             if len(accepted) >= SKRINI_MAX_SCREENSHOTS:
                 break
     if not accepted:
-        reason = ("Сервис проверки скриншотов недоступен. Попробуй «Искать ещё»." if rejected_by_service else
-                  "Подтверждённых скриншотов нужной игры не найдено; случайные картинки отклонены.")
+        reason = ("Сервис проверки скриншотов недоступен." if rejected_by_service else
+                  "Нет проверенных скриншотов этой игры.")
         return "", 0, reason
     link = await _publish_data_urls_to_skrini(title, accepted)
     if not link:
-        return "", 0, "Не удалось опубликовать скриншоты. Попробуй «Искать ещё»."
+        return "", 0, "Не удалось загрузить скриншоты на сайт."
     note = "" if len(accepted) >= SKRINI_MAX_SCREENSHOTS else f"Найдено проверенных скриншотов: {len(accepted)} из {SKRINI_MAX_SCREENSHOTS}."
     return link, len(accepted), note
 
@@ -3866,32 +3914,37 @@ async def _try_post_gallery(draft, enriched, saved, status_msg=None):
     except Exception as exc:
         logging.warning("Original gallery unavailable; searching alternatives: %s", type(exc).__name__)
         enriched['screenshots_url'] = ''
-        enriched['_ai_warning'] = ' '.join(filter(None, [enriched.get('_ai_warning'),
-            'Исходные скриншоты недоступны.']))
+        if draft.data.get('_gallery_sources'):
+            enriched['_gallery_sources'] = list(draft.data['_gallery_sources'])
         return False
 
 
 async def _finish_post_screenshots(bot, draft, enriched, saved, status_msg=None,
-                                   search_name='', sources=None, ai=None, vision=None, search_round=0):
+                                   search_name='', sources=None, ai=None, vision=None, search_round=0, *, quick=False):
     imported = await _try_post_gallery(draft, enriched, saved, status_msg)
     if imported:
         return
-    if not SKRINI_ENABLED or not (enriched.get('name') or search_name):
+    if not SKRINI_ENABLED:
+        enriched['_gallery_error'] = 'Загрузка скриншотов отключена.'
+        return
+    if not (enriched.get('name') or search_name):
+        enriched['_gallery_error'] = 'Для поиска скриншотов нужно название игры.'
         return
     await _edit_preparation_status(status_msg or _SilentPreparationStatus(),
                                    '🖼 Ищу скриншоты…')
     try:
         link, count, warning = await _run_stage('🖼 Подготавливаю скриншоты',
             _prepare_screenshot_link(bot, draft, enriched, search_name, sources or [], ai or {},
-                                     vision or {}, search_round), SCREENSHOT_STAGE_TIMEOUT, status_msg)
+                                     vision or {}, search_round, quick=quick),
+            QUICK_SCREENSHOTS if quick else SCREENSHOT_STAGE_TIMEOUT, status_msg)
         if link:
             enriched.update(screenshots_url=link, _screenshots_auto=True, _screenshots_count=count)
-        if warning:
-            enriched['_ai_warning'] = ' '.join(filter(None, [enriched.get('_ai_warning'), warning]))
+        else:
+            enriched['_gallery_error'] = warning or 'Нет проверенных скриншотов.'
     except Exception as exc:
         logging.warning('Screenshot recovery unavailable: %s', type(exc).__name__)
-        enriched['_ai_warning'] = ' '.join(filter(None, [enriched.get('_ai_warning'),
-            'Скриншоты недоступны.']))
+        enriched['_gallery_error'] = ('Истекло время поиска скриншотов.' if isinstance(exc, asyncio.TimeoutError)
+                                      else 'Не удалось получить скриншоты.')
 
 
 def _language_values(value: Any) -> List[str]:
@@ -3960,7 +4013,7 @@ def _missing_metadata(base: dict, ai: dict) -> List[str]:
 
 
 async def _complete_metadata_pass(name: str, base: dict, ai: dict, sources: List[dict],
-                             vision: dict, cheats: str, search_round: int):
+                             vision: dict, cheats: str, search_round: int, *, quick=False):
     missing = _missing_metadata(base, ai)
     if not missing:
         return ai, sources
@@ -3990,7 +4043,8 @@ async def _complete_metadata_pass(name: str, base: dict, ai: dict, sources: List
         queries.append(f'"{name}" game story gameplay description genre')
     try:
         extra = await _collect_sources(name, base.get("source_urls") or base.get("source_url", ""),
-                                       search_round + 1, extra_queries=queries)
+                                       search_round + 1, extra_queries=queries, quick=quick)
+        original_pages = {x["url"] for x in sources if x.get("page_text")}
         merged = {x["url"]: dict(x) for x in sources}
         for x in extra:
             previous = merged.get(x["url"], {})
@@ -3999,6 +4053,8 @@ async def _complete_metadata_pass(name: str, base: dict, ai: dict, sources: List
         # Put new field-targeted evidence first to avoid truncating it from context.
         priority = {x["url"] for x in extra if x.get("page_text")}
         ordered = sorted(sources, key=lambda x: x["url"] not in priority)
+        if quick and not any(x.get("page_text") and x["url"] not in original_pages for x in extra):
+            return ai, sources
         recovered = await _groq_text_extract(name, ordered, vision, cheats_evidence=cheats)
         result = dict(ai)
         confidence = dict(ai.get("confidence") or {})
@@ -4045,10 +4101,20 @@ def _page_matches_game(name: str, source: dict) -> bool:
     # A source supplied by a user has a generic search title. Read the real
     # page title, not arbitrary body mentions of the game's name.
     titles += re.findall(r"^(?:PAGE TITLE|OG TITLE|Name): (.+)$", str(source.get("page_text", "")), re.M)
-    return any(f" {target} " in f" {normalized(t)} " for t in titles)
+    # A sequel, prequel or a list of similar games is not the requested title.
+    official = re.search(r"^STEAM OFFICIAL DATA\nName: (.+)$", str(source.get("page_text", "")), re.M)
+    if official:
+        return normalized(official[1]) == target
+    for title in titles:
+        value = normalized(title)
+        if re.search(r"\b(?:games like|similar to|похожие игры|похожие на)\b", value):
+            continue
+        if re.search(rf"(?<!\w){re.escape(target)}(?!\w)(?! (?:[0-9]+|ii|iii|iv|vi|vii|viii|ix|sequel)\b)", value):
+            return True
+    return False
 
 
-async def _screenshot_candidates(name: str, sources: List[dict], ai: dict, search_round: int):
+async def _screenshot_candidates(name: str, sources: List[dict], ai: dict, search_round: int, *, quick=False):
     cited = set(_strings(ai.get("source_urls")))
     if ai.get("best_source_url"):
         cited.add(ai["best_source_url"])
@@ -4072,12 +4138,14 @@ async def _screenshot_candidates(name: str, sources: List[dict], ai: dict, searc
         # Check actual galleries first; social covers cannot consume the pool.
         return sorted(result, key=lambda c: not c["trusted_gallery"])
     candidates = collect(sources)
-    if len(candidates) < SKRINI_MAX_SCREENSHOTS * 2:
+    if not any(c["trusted_gallery"] for c in candidates) or (not quick and len(candidates) < SKRINI_MAX_SCREENSHOTS):
         try:
-            extra = await _collect_sources(name, "", search_round,
-                                          extra_queries=[f'"{name}" game screenshots gallery',
-                                                         f'"{name}" site:itch.io',
-                                                         f'"{name}" site:store.steampowered.com'])
+            plain = " ".join(re.findall(r"\w+", name))
+            queries = ([f'"{name}" game screenshots gallery', f'"{name}" site:itch.io',
+                        f'"{name}" site:store.steampowered.com'] if search_round == 0 else
+                       [f'{plain} gameplay screenshots visual novel', f'{plain} скриншоты игры',
+                        f'{plain} in game screenshots developer', f'{plain} game images itch.io'])
+            extra = await _collect_sources(name, "", search_round, extra_queries=queries, quick=quick)
             candidates = collect(sources + extra)
         except Exception as exc:
             logging.warning("Gallery search failed: %s", type(exc).__name__)
@@ -4121,13 +4189,15 @@ async def _research_and_cheats(bot, draft, status_msg, search_round):
             await asyncio.gather(cheats_task, return_exceptions=True)
 
 
-async def _prepare_screenshot_link(bot, draft, enriched, search_name, sources, ai, vision, search_round):
+async def _prepare_screenshot_link(bot, draft, enriched, search_name, sources, ai, vision, search_round, *, quick=False):
     title = enriched.get("name") or search_name
     references, seen = [], set()
     warning = 'Скриншоты не найдены.'
     for attempt in range(2):
         try:
-            candidates = await _screenshot_candidates(title, sources if not attempt else [], ai, search_round + attempt)
+            candidates = await _safe_research_step(
+                _screenshot_candidates(title, sources if not attempt else [], ai, search_round + attempt, quick=quick),
+                8 if quick else 26, [], "Screenshot sources")
         except Exception as exc:
             logging.warning('Screenshot source search failed: %s', type(exc).__name__)
             continue
@@ -4135,21 +4205,123 @@ async def _prepare_screenshot_link(bot, draft, enriched, search_name, sources, a
         seen.update(c['url'] for c in candidates)
         if not candidates:
             continue
-        if not references and not all(c.get('trusted_gallery') for c in candidates):
+        if not references and draft.photo_ids and not candidates[0].get('trusted_gallery'):
             try:
-                references = await asyncio.wait_for(_telegram_photo_data_urls(bot, draft.photo_ids[:1]), 20)
+                references = await asyncio.wait_for(_telegram_photo_data_urls(bot, draft.photo_ids[:1]), 3 if quick else 10)
             except Exception as exc:
                 logging.info('Reference download unavailable: %s', type(exc).__name__)
         try:
-            link, count, warning = await upload_screenshots_to_skrini(title, candidates, vision, references)
+            link, count, warning = await asyncio.wait_for(
+                upload_screenshots_to_skrini(title, candidates, vision, references, quick=quick),
+                14 if quick else 50)
             if link:
                 return link, count, warning
         except Exception as exc:
+            warning = "Не удалось завершить проверку или загрузку скриншотов."
             logging.warning('Screenshot attempt failed: %s', type(exc).__name__)
     return '', 0, warning
 
 
+QUICK_SOURCES = 8
+QUICK_METADATA = 14
+QUICK_SCREENSHOTS = 36
+
+
+def _has_gallery(data):
+    return bool(re.match(r"^https?://[^/\s]+", str(data.get("screenshots_url") or ""), re.I) and
+                (data.get("_screenshots_imported") or data.get("_screenshots_auto")))
+
+
+def _require_gallery(draft):
+    """Persist the prepared text before returning control to the queue."""
+    if _has_gallery(draft.data):
+        return
+    active = _QUEUE_ACTIVE.get()
+    if active:
+        active[0].checkpoint(active[1], {"photo_ids": draft.photo_ids, "data": draft.data,
+                                        "source_caption": draft.source_caption})
+    reason = draft.data.get("_gallery_error") or "Нет проверенных скриншотов."
+    raise PostError(f"{reason} Пост отложен.")
+
+
+async def _resume_post(bot, chat_id, draft, payload):
+    if not _has_gallery(draft.data):
+        draft.data.pop("_gallery_error", None)
+        draft.data.pop("_ai_warning", None)
+        research = payload.get("research") or {}
+        attempt = int(draft.data.get("_gallery_round", 0)) + 1
+        draft.data["_gallery_round"] = attempt
+        await _finish_post_screenshots(
+            bot, draft, draft.data, payload, search_name=draft.data.get("name", ""),
+            sources=research.get("sources", []), ai=payload.get("metadata", {}),
+            vision=research.get("vision", {}), search_round=attempt * 2, quick=True)
+        _require_gallery(draft)
+    return await _run_stage("📤 Отправляю готовые шаблоны",
+                            render_draft(bot, chat_id, draft), DELIVERY_STAGE_TIMEOUT)
+
+
+async def _prepare_known_post(bot, chat_id, draft):
+    """Reuse the supplied story. Only look for missing facts and screenshots."""
+    base = draft.data
+    name = base["name"]
+    active = _QUEUE_ACTIVE.get()
+    saved = active[0].payload(active[1]) if active else {}
+    supplied_gallery = base.get('_gallery_sources') or base.get('screenshots_url')
+    need_facts = GROQ_API_KEYS and (_missing_metadata(base, {}) or not base.get('cheats'))
+    sources, cheats = [], ''
+    if need_facts or (SKRINI_ENABLED and not supplied_gallery):
+        _queue_stage("🔎 Проверяю источники")
+        sources, cheats = await asyncio.gather(
+            _safe_research_step(_collect_sources(name, base.get('source_urls') or [], quick=True,
+                    extra_queries=[f'"{name}" game screenshots', f'"{name}" developer itch.io steam']),
+                                QUICK_SOURCES, [], "Post sources"),
+            _safe_research_step(_search_cheats_evidence(name), 3, "", "Cheats")
+            if need_facts and not base.get("cheats") else asyncio.sleep(0, result=""))
+
+    async def facts():
+        if not need_facts:
+            return {}
+        result = await _safe_research_step(
+            _groq_text_extract(name, sources, {"user_post": {k: base[k] for k in
+                ("name", "language", "genre", "version", "description", "tags") if base.get(k)}},
+                cheats_evidence=cheats),
+            QUICK_METADATA, {}, "Post metadata") if sources or cheats else {}
+        if not isinstance(result, dict):
+            result = {}
+        # A second pass is useful only for missing release information.
+        if set(_missing_metadata(base, result)) & {"version", "platform", "status", "language"}:
+            result, evidence = await _safe_research_step(
+                _complete_metadata_pass(name, base, result, sources, {}, cheats, 0, quick=True),
+                min(QUICK_METADATA, 9), (result, sources), "Additional release facts")
+        else:
+            evidence = sources
+        known = {s['url'] for s in evidence}
+        result['source_urls'] = [url for url in _strings(result.get('source_urls')) if url in known]
+        if result.get('best_source_url') not in known:
+            result['best_source_url'] = ''
+        return _recover_language(name, result, evidence, {})
+
+    _queue_stage("📚 Дополняю пост")
+    gallery = dict(base)
+    ai, _ = await asyncio.gather(
+        facts(), _finish_post_screenshots(bot, draft, gallery, saved,
+                                          search_name=name, sources=sources, quick=True))
+    try:
+        data = _merge_ai_data(gallery, ai)
+    except (ValueError, TypeError, AttributeError):
+        logging.exception("Invalid metadata, keeping the original post")
+        data = gallery
+    _require_gallery(Draft(draft.photo_ids, data, draft.source_caption))
+    if data.get('_ai_warning'):
+        await _queue_notice(bot, chat_id, data['_ai_warning'])
+    return await _run_stage("📤 Отправляю готовые шаблоны",
+        render_draft(bot, chat_id, Draft(draft.photo_ids, data, draft.source_caption)),
+        DELIVERY_STAGE_TIMEOUT)
+
+
 async def _prepare_with_ai(bot: Bot, chat_id: int, draft: Draft, search_round: int = 0):
+    if not search_round and draft.data.get('name') and draft.data.get('description'):
+        return await _prepare_known_post(bot, chat_id, draft)
     if not GROQ_API_KEYS:
         active = _QUEUE_ACTIVE.get()
         saved = active[0].payload(active[1]) if active else {}
@@ -4157,6 +4329,7 @@ async def _prepare_with_ai(bot: Bot, chat_id: int, draft: Draft, search_round: i
         await _finish_post_screenshots(bot, draft, enriched, saved)
         enriched['_ai_warning'] = ' '.join(filter(None, [enriched.get('_ai_warning'),
             'ИИ не настроен. Использую данные из подписи.']))
+        _require_gallery(Draft(draft.photo_ids, enriched, draft.source_caption))
         await _queue_notice(bot, chat_id, enriched['_ai_warning'])
         return await _run_stage("📤 Отправляю готовые шаблоны",
             render_draft(bot, chat_id, Draft(draft.photo_ids, enriched, draft.source_caption)), DELIVERY_STAGE_TIMEOUT)
@@ -4217,12 +4390,6 @@ async def _prepare_with_ai(bot: Bot, chat_id: int, draft: Draft, search_round: i
         if not enriched.get("name") and visible_title:
             enriched["name"] = visible_title
 
-        provided = set(draft.data.get("_provided") or [])
-        if "cheats" not in provided and not (enriched.get("cheats") or "").strip():
-            enriched["cheats"] = "нема"
-        # Rating: purely random (not fact-based), just kept comfortably on the higher side.
-        if "rating" not in provided and not (enriched.get("rating") or "").strip():
-            enriched["rating"] = f"{round(random.uniform(7.5, 9.8), 1)}/10"
 
         await _finish_post_screenshots(bot, draft, enriched, saved, status_msg,
             search_name, sources, ai, vision, search_round)
@@ -4250,6 +4417,7 @@ async def _prepare_with_ai(bot: Bot, chat_id: int, draft: Draft, search_round: i
             'Не удалось дополнить данные. Использую исходный текст.']))
         new_draft = Draft(draft.photo_ids, fallback, draft.source_caption)
 
+    _require_gallery(new_draft)
     if new_draft.data.get('_ai_warning'):
         await _queue_notice(bot, chat_id, new_draft.data['_ai_warning'])
 
@@ -4343,6 +4511,7 @@ async def ai_cancel(callback: CallbackQuery):
 async def render_draft(bot: Bot, chat_id: int, draft: Draft):
     active = _QUEUE_ACTIVE.get()
     if active:
+        _require_gallery(draft)
         active[0].checkpoint(active[1], {"photo_ids": draft.photo_ids, "data": draft.data,
                                         "source_caption": draft.source_caption})
     sent_slots = active[0].sent_slots(active[1]) if active else set()
