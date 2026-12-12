@@ -19,6 +19,15 @@ class JobQueue:
             sent TEXT NOT NULL DEFAULT '[]', error TEXT NOT NULL DEFAULT '')''')
         self.db.execute("CREATE INDEX IF NOT EXISTS jobs_state_id ON jobs(state, id)")
         self.db.execute("CREATE INDEX IF NOT EXISTS jobs_chat_state ON jobs(chat_id, state)")
+        self.db.execute("""CREATE TABLE IF NOT EXISTS game_inputs (
+            chat_id INTEGER NOT NULL, sender INTEGER NOT NULL, message_id INTEGER NOT NULL,
+            job_id INTEGER NOT NULL, created REAL NOT NULL,
+            PRIMARY KEY(chat_id, sender, message_id))""")
+        self.db.execute("""CREATE TABLE IF NOT EXISTS game_files (
+            chat_id INTEGER NOT NULL, message_id INTEGER NOT NULL, job_id INTEGER NOT NULL,
+            file_id TEXT NOT NULL, delivered INTEGER NOT NULL DEFAULT 0,
+            PRIMARY KEY(chat_id, message_id))""")
+        self.db.execute("CREATE INDEX IF NOT EXISTS game_files_pending ON game_files(job_id, delivered, message_id)")
         self.db.commit()
 
     def close(self):
@@ -57,6 +66,44 @@ class JobQueue:
             self.db.execute('INSERT OR IGNORE INTO jobs(source_key,chat_id,ready_at,payload) VALUES(?,?,?,?)',
                             (source_key, chat_id, time.time(), json.dumps(payload, ensure_ascii=False)))
             return self.db.execute('SELECT id FROM jobs WHERE source_key=?', (source_key,)).fetchone()['id']
+
+    def register_game(self, chat_id, sender, message_id, job_id):
+        with self.db:
+            self.db.execute("INSERT OR IGNORE INTO game_inputs VALUES (?,?,?,?,?)",
+                            (chat_id, sender, message_id, job_id, time.time()))
+
+    def attach_file(self, chat_id, sender, message_id, file_id):
+        """Bind to the nearest preceding input, even if another game is running."""
+        with self.db:
+            existing = self.db.execute(
+                "SELECT job_id FROM game_files WHERE chat_id=? AND message_id=?",
+                (chat_id, message_id)).fetchone()
+            if existing:
+                return existing['job_id']
+            row = self.db.execute("""SELECT i.job_id, i.created, j.state FROM game_inputs i
+                JOIN jobs j ON j.id=i.job_id AND j.chat_id=i.chat_id
+                WHERE i.chat_id=? AND i.sender=? AND i.message_id<?
+                ORDER BY i.message_id DESC LIMIT 1""", (chat_id, sender, message_id)).fetchone()
+            if not row:
+                return None
+            job_id = row['job_id']
+            # A file may arrive just after a fast post finished. Never rerender it.
+            if row['state'] == 'done':
+                if time.time() - row['created'] > 600:
+                    return None
+                self.db.execute("UPDATE jobs SET state='pending',ready_at=0 WHERE id=?", (job_id,))
+            self.db.execute("INSERT INTO game_files(chat_id,message_id,job_id,file_id) VALUES(?,?,?,?)",
+                            (chat_id, message_id, job_id, file_id))
+            return job_id
+
+    def next_file(self, job_id):
+        return self.db.execute("""SELECT message_id,file_id FROM game_files
+            WHERE job_id=? AND delivered=0 ORDER BY message_id LIMIT 1""", (job_id,)).fetchone()
+
+    def file_sent(self, job_id, message_id):
+        with self.db:
+            self.db.execute("UPDATE game_files SET delivered=1 WHERE job_id=? AND message_id=?",
+                            (job_id, message_id))
 
     def claim(self):
         with self.db:
@@ -111,6 +158,10 @@ class JobQueue:
 
     def finish(self, job_id, error=''):
         with self.db:
+            # A document can arrive between worker completion and this commit.
+            if not error and self.next_file(job_id):
+                self.db.execute("UPDATE jobs SET state='pending',ready_at=0 WHERE id=?", (job_id,))
+                return
             self.db.execute('UPDATE jobs SET state=?,error=? WHERE id=?',
                             ('failed' if error else 'done', error[:500], job_id))
 

@@ -29,7 +29,7 @@ from aiogram import Bot, Dispatcher, F, Router
 from aiogram.enums import ParseMode
 from aiogram.exceptions import TelegramBadRequest, TelegramRetryAfter
 from aiogram.filters import Command, CommandStart
-from aiogram.methods import SendMessage, SendPhoto
+from aiogram.methods import SendMessage, SendPhoto, SendDocument
 from aiogram.types import BufferedInputFile, CallbackQuery, FSInputFile, Message, MessageEntity
 from dotenv import load_dotenv
 
@@ -245,7 +245,7 @@ async def _run_stage(label, awaitable, timeout, status_msg=None):
 
 async def _telegram_flood_retry(make_request, bot, method):
     # Space out chat messages, including confirmations, without delaying polling.
-    chat = method.chat_id if isinstance(method, (SendMessage, SendPhoto)) else None
+    chat = method.chat_id if isinstance(method, (SendMessage, SendPhoto, SendDocument)) else None
     for attempt in range(4):
         if chat is not None:
             while (delay := _CHAT_SEND_AT.get(chat, 0) - time.monotonic()) > 0:
@@ -296,6 +296,10 @@ async def _queue_notice(bot, chat_id, text):
         logging.warning("Queue notification could not be delivered")
 
 
+def _game_sender(message):
+    return getattr(getattr(message, "from_user", None), "id", None) or message.chat.id
+
+
 async def _enqueue_photo(bot, message, album=False):
     store = _queue_store()
     key = (f"album:{message.chat.id}:{message.media_group_id}" if album else
@@ -303,6 +307,7 @@ async def _enqueue_photo(bot, message, album=False):
     job_id, created = store.enqueue(key, message.chat.id, message.message_id,
                                     message.photo[-1].file_id, _caption_from_message(message),
                                     delay=ALBUM_WAIT_SECONDS if album else 0)
+    store.register_game(message.chat.id, _game_sender(message), message.message_id, job_id)
     _ensure_queue_worker(bot)
     if created:
         await _acknowledge_job(bot, message.chat.id, job_id)
@@ -361,6 +366,41 @@ async def _complete_status(bot, store, job):
             logging.info("Could not remove old progress message")
 
 
+async def _process_game_job(bot, store, job):
+    payload, chat_id, job_id = job['payload'], job['chat_id'], job['id']
+    if not payload.get('posts_complete'):
+        if payload.get('draft'):
+            result = await _resume_post(bot, chat_id, Draft(**payload['draft']), payload)
+        else:
+            if payload.get('input_draft'):
+                draft = Draft(**payload['input_draft'])
+            else:
+                items = payload['items']
+                caption = '\n'.join(item['caption'] for item in items if item['caption'])
+                draft = Draft([item['photo_id'] for item in items], parse_imported_post(caption), caption)
+            if draft.data.get('_gallery_only'):
+                return await _gallery_only_job(bot, chat_id, draft, payload)
+            if payload.get('search_round'):
+                result = await _prepare_with_ai(bot, chat_id, draft, search_round=payload['search_round'])
+            else:
+                result = await _prepare_with_ai(bot, chat_id, draft)
+        if result is False:
+            return False
+        store.save_part(job_id, 'posts_complete', True)
+
+    # Read live records, since the user can send a file during research or delivery.
+    while document := store.next_file(job_id):
+        _queue_stage("📎 Отправляю файл игры")
+        caption = await _file_caption()
+        try:
+            await asyncio.wait_for(bot.send_document(chat_id=chat_id, document=document['file_id'],
+                                                     **(caption or {})), 60)
+        except TelegramBadRequest as exc:
+            raise PostError("Посты готовы, но Telegram отклонил файл или подпись.") from exc
+        store.file_sent(job_id, document['message_id'])
+    return True
+
+
 async def _consume_queue(bot, store):
     global _QUEUE_CURRENT
     while True:
@@ -382,22 +422,7 @@ async def _consume_queue(bot, store):
                           'started': time.monotonic(), 'task': None, 'skip': False}
         try:
             payload = job['payload']
-            if payload.get('draft'):
-                draft = Draft(**payload['draft'])
-                operation = _resume_post(bot, job['chat_id'], draft, payload)
-            else:
-                if payload.get('input_draft'):
-                    draft = Draft(**payload['input_draft'])
-                else:
-                    items = payload['items']
-                    caption = '\n'.join(item['caption'] for item in items if item['caption'])
-                    draft = Draft([item['photo_id'] for item in items], parse_imported_post(caption), caption)
-                if draft.data.get('_gallery_only'):
-                    operation = _gallery_only_job(bot, job['chat_id'], draft, payload)
-                else:
-                    operation = (_prepare_with_ai(bot, job['chat_id'], draft, search_round=payload['search_round'])
-                             if payload.get('search_round') else _prepare_with_ai(bot, job['chat_id'], draft))
-            running = asyncio.create_task(operation)
+            running = asyncio.create_task(_process_game_job(bot, store, job))
             _QUEUE_CURRENT['task'] = running
             try:
                 result = await asyncio.wait_for(running, QUEUE_JOB_TIMEOUT)
@@ -2295,7 +2320,7 @@ def template_values(d: dict, screenshots_url: str = "", samples=None) -> dict:
         "version": esc(version),
         "status": status_tag(d.get("status", "")),
         "language": language_with_flags(d.get("language", "")),
-        "platform": platform_tag(d.get("platform", "")),
+        "platform": "#Android" if "#" in (samples or {}).get("platform", "") else "Android",
         "tags": hashtags(d.get("tags", "")),
         "description": esc(d.get("description") or "—"),
         "cheats": esc(d.get("cheats") or "—"),
@@ -2315,29 +2340,11 @@ def template_values(d: dict, screenshots_url: str = "", samples=None) -> dict:
             version = re.sub(r"^[vV]\s*(?=\d|full\b)", "", str(d["version"]).strip(), flags=re.I)
             prefix = re.match(r"[vV]\s*(?=\d|full\b)", samples["version"], re.I)
             values["version"] = esc((prefix.group() if prefix else "") + version)
-        for key in ("platform", "status", "tags", "genre"):
+        for key in ("status", "tags", "genre"):
             if key not in samples:
                 continue
             example = samples[key]
-            if key == "platform":
-                names = {"android": "Андроид", "андроид": "Андроид", "windows": "Виндовс", "win": "Виндовс",
-                         "виндовс": "Виндовс", "linux": "Линукс", "линукс": "Линукс",
-                         "macos": "МакОС", "mac": "МакОС", "макос": "МакОС", "ios": "iOS"}
-                english = {"Андроид": "Android", "Виндовс": "Windows", "Линукс": "Linux", "МакОС": "macOS", "iOS": "iOS"}
-                win_alias = re.search(r"\bwin\b", example, re.I)
-                if win_alias:
-                    english["Виндовс"] = win_alias.group()
-                use_english = win_alias or re.search(r"android|windows|linux|macos|ios", example, re.I)
-                parts = []
-                for item in re.split(r"[,;/+|\n#\s]+", d.get(key, "")):
-                    if not item:
-                        continue
-                    name = names.get(item.lower(), item)
-                    if use_english:
-                        name = english.get(name, name)
-                    parts.append(name)
-                parts = list(dict.fromkeys(parts))
-            elif key == "genre":
+            if key == "genre":
                 parts = [genre]
                 if "tags" not in samples and len(re.findall(r"#\w+", example)) > 1:
                     tags = [tag.lstrip("#") for tag in html.unescape(values["tags"]).split() if tag.startswith("#")]
@@ -4031,7 +4038,7 @@ def _unknown_metadata(value):
 
 
 def _missing_metadata(base: dict, ai: dict) -> List[str]:
-    fields = ("version", "language", "status", "platform", "description", "genre", "protagonist")
+    fields = ("version", "language", "status", "description", "genre", "protagonist")
     provided = set(base.get("_provided") or [])
     base, ai = _clean_release_fields(base), _clean_release_fields(ai)
     missing = [f for f in fields if _unknown_metadata(base.get(f)) and _unknown_metadata(ai.get(f))]
@@ -4871,30 +4878,35 @@ async def templates_zip_command(message: Message):
         await send_templates_archive(message)
 
 
-@router.message(F.document)
-async def document_with_template(message: Message):
-    if not allowed(message):
-        return
+async def _file_caption():
     source_file = CAPTURE_DIR / "template_s" / "message.json"
-    if not source_file.exists():
-        await message.answer("Пришли текст подписи, ответь на него /templates s и отправь файл снова.")
-        return
     async with template_capture_lock:
+        if not source_file.is_file():
+            return None
         payload = json.loads(source_file.read_text(encoding="utf-8"))
     source = next((item for item in payload["messages"] if item.get("text") or item.get("caption")), None)
     if source is None:
-        await message.answer("В шаблоне s нет текста. Сохрани его заново через /templates s.")
-        return
-    caption = source.get("text") if source.get("text") is not None else source.get("caption", "")
+        return None
+    caption = source.get("text") or source.get("caption", "")
     entities = [MessageEntity.model_validate({key: value for key, value in item.items() if key in MessageEntity.model_fields})
                 for item in source.get("entities", [])]
-    # Reuse Telegram's file_id: no download or re-upload of the file bytes.
-    await message.answer_document(
-        document=message.document.file_id,
-        caption=caption,
-        caption_entities=entities,
-        parse_mode=None,
-    )
+    return dict(caption=caption, caption_entities=entities, parse_mode=None)
+
+
+@router.message(F.document)
+async def document_with_template(message: Message, bot: Bot):
+    if not allowed(message):
+        return
+    job_id = _queue_store().attach_file(message.chat.id, _game_sender(message),
+                                        message.message_id, message.document.file_id)
+    if job_id is not None:
+        _ensure_queue_worker(bot)
+        return
+    caption = await _file_caption()
+    if not caption:
+        await message.answer("Пришли текст подписи, ответь на него /templates s и отправь файл снова.")
+        return
+    await message.answer_document(document=message.document.file_id, **caption)
 
 
 @router.message(Command("cancel"))
@@ -4965,6 +4977,7 @@ async def forwarded_sample_hint(message: Message, bot: Bot):
     job_id = _queue_store().enqueue_draft(
         f'forward:{message.chat.id}:{message.message_id}', message.chat.id,
         {'photo_ids': [], 'data': draft.data, 'source_caption': caption})
+    _queue_store().register_game(message.chat.id, _game_sender(message), message.message_id, job_id)
     _ensure_queue_worker(bot)
     await _acknowledge_job(bot, message.chat.id, job_id)
 
