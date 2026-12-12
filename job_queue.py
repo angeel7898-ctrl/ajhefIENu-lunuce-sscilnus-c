@@ -72,7 +72,7 @@ class JobQueue:
             self.db.execute("INSERT OR IGNORE INTO game_inputs VALUES (?,?,?,?,?)",
                             (chat_id, sender, message_id, job_id, time.time()))
 
-    def attach_file(self, chat_id, sender, message_id, file_id):
+    def attach_file(self, chat_id, sender, message_id, file_id, *, adjacent_only=False):
         """Bind to the nearest preceding input, even if another game is running."""
         with self.db:
             existing = self.db.execute(
@@ -80,11 +80,11 @@ class JobQueue:
                 (chat_id, message_id)).fetchone()
             if existing:
                 return existing['job_id']
-            row = self.db.execute("""SELECT i.job_id, i.created, j.state FROM game_inputs i
+            row = self.db.execute("""SELECT i.job_id, i.message_id, i.created, j.state FROM game_inputs i
                 JOIN jobs j ON j.id=i.job_id AND j.chat_id=i.chat_id
                 WHERE i.chat_id=? AND i.sender=? AND i.message_id<?
                 ORDER BY i.message_id DESC LIMIT 1""", (chat_id, sender, message_id)).fetchone()
-            if not row:
+            if not row or (adjacent_only and row['message_id'] != message_id - 1):
                 return None
             job_id = row['job_id']
             # A file may arrive just after a fast post finished. Never rerender it.

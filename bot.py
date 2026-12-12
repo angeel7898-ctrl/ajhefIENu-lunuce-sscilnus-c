@@ -29,7 +29,7 @@ from aiogram import Bot, Dispatcher, F, Router
 from aiogram.enums import ParseMode
 from aiogram.exceptions import TelegramBadRequest, TelegramRetryAfter
 from aiogram.filters import Command, CommandStart
-from aiogram.methods import SendMessage, SendPhoto, SendDocument
+from aiogram.methods import SendMessage, SendPhoto, SendDocument, ForwardMessage
 from aiogram.types import BufferedInputFile, CallbackQuery, FSInputFile, Message, MessageEntity
 from dotenv import load_dotenv
 
@@ -245,7 +245,7 @@ async def _run_stage(label, awaitable, timeout, status_msg=None):
 
 async def _telegram_flood_retry(make_request, bot, method):
     # Space out chat messages, including confirmations, without delaying polling.
-    chat = method.chat_id if isinstance(method, (SendMessage, SendPhoto, SendDocument)) else None
+    chat = method.chat_id if isinstance(method, (SendMessage, SendPhoto, SendDocument, ForwardMessage)) else None
     for attempt in range(4):
         if chat is not None:
             while (delay := _CHAT_SEND_AT.get(chat, 0) - time.monotonic()) > 0:
@@ -391,10 +391,8 @@ async def _process_game_job(bot, store, job):
     # Read live records, since the user can send a file during research or delivery.
     while document := store.next_file(job_id):
         _queue_stage("📎 Отправляю файл игры")
-        caption = await _file_caption()
         try:
-            await asyncio.wait_for(bot.send_document(chat_id=chat_id, document=document['file_id'],
-                                                     **(caption or {})), 60)
+            await asyncio.wait_for(_deliver_game_file(bot, chat_id, document), 60)
         except TelegramBadRequest as exc:
             raise PostError("Посты готовы, но Telegram отклонил файл или подпись.") from exc
         store.file_sent(job_id, document['message_id'])
@@ -468,6 +466,27 @@ async def _consume_queue(bot, store):
         finally:
             _QUEUE_CURRENT = None
             _QUEUE_ACTIVE.reset(token)
+
+
+async def _is_game_input(message: Message) -> bool:
+    # No executor hops here. Separate F.document/F.photo filters can reorder
+    # concurrent updates before the earlier post is registered in SQLite.
+    return bool(message.photo or message.document or
+                (message.forward_origin and not (message.text or "").startswith("/")))
+
+
+@router.message(_is_game_input)
+async def receive_game_input(message: Message, bot: Bot):
+    # Every path registers its input before awaiting a Telegram request.
+    if message.photo:
+        if message.media_group_id:
+            await album_photo(message, bot)
+        else:
+            await single_photo(message, bot)
+    elif message.document and not (message.animation and message.forward_origin and message.caption):
+        await document_with_template(message, bot)
+    elif message.forward_origin:
+        await forwarded_sample_hint(message, bot)
 
 
 @router.message(Command("queue"))
@@ -4893,18 +4912,41 @@ async def _file_caption():
     return dict(caption=caption, caption_entities=entities, parse_mode=None)
 
 
-@router.message(F.document)
+async def _deliver_game_file(bot, chat_id, document):
+    caption = await _file_caption()
+    if not caption:
+        try:
+            # Use the incoming message in this chat, even for private source channels.
+            return await bot.forward_message(chat_id=chat_id, from_chat_id=chat_id,
+                                             message_id=document['message_id'])
+        except TelegramBadRequest as exc:
+            # Only fall back on a definite missing source, never on a timeout.
+            if "message to forward not found" not in exc.message.lower():
+                raise
+    # Custom captions and deleted originals reuse Telegram's stored document.
+    return await bot.send_document(chat_id=chat_id, document=document['file_id'], **(caption or {}))
+
+
 async def document_with_template(message: Message, bot: Bot):
     if not allowed(message):
         return
-    job_id = _queue_store().attach_file(message.chat.id, _game_sender(message),
-                                        message.message_id, message.document.file_id)
+    store = _queue_store()
+    args = (message.chat.id, _game_sender(message), message.message_id, message.document.file_id)
+    job_id = store.attach_file(*args, adjacent_only=True)
+    if job_id is None:
+        # Allow the preceding update to arrive in a separate polling batch.
+        await asyncio.sleep(1)
+        job_id = store.attach_file(*args)
     if job_id is not None:
         _ensure_queue_worker(bot)
         return
-    caption = await _file_caption()
+    caption = None if getattr(message, "forward_origin", None) else await _file_caption()
     if not caption:
-        await message.answer("Пришли текст подписи, ответь на него /templates s и отправь файл снова.")
+        now = time.monotonic()
+        key = (message.chat.id, _game_sender(message), "unpaired")
+        if now - _QUEUE_NOTICES.get(key, -100) >= 5:
+            _QUEUE_NOTICES[key] = now
+            await message.answer("Не вижу пост перед файлом. Перешли сначала пост игры, затем файл.")
         return
     await message.answer_document(document=message.document.file_id, **caption)
 
@@ -4933,7 +4975,6 @@ async def start(message: Message):
     )
 
 
-@router.message(F.media_group_id)
 async def album_photo(message: Message, bot: Bot):
     if not allowed(message):
         return
@@ -4954,7 +4995,6 @@ async def album_photo(message: Message, bot: Bot):
     await _enqueue_photo(bot, message, album=True)
 
 
-@router.message(F.photo)
 async def single_photo(message: Message, bot: Bot):
     if not allowed(message):
         return
@@ -4963,7 +5003,6 @@ async def single_photo(message: Message, bot: Bot):
     await _enqueue_photo(bot, message)
 
 
-@router.message(F.forward_origin)
 async def forwarded_sample_hint(message: Message, bot: Bot):
     if not allowed(message):
         return
