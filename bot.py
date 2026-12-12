@@ -2339,22 +2339,8 @@ def template_values(d: dict, screenshots_url: str = "", samples=None) -> dict:
     return values
 
 
-def migrate_file_template() -> None:
-    """One-time migration: the old reserved slot 4 becomes the file caption s."""
-    marker = CAPTURE_DIR / ".numbered_templates_v2"
-    if marker.exists():
-        return
-    old, new = CAPTURE_DIR / "template_4", CAPTURE_DIR / "template_s"
-    if (old / "message.json").exists():
-        if not new.exists():
-            old.rename(new)
-        else:
-            # Keep both copies, but exclude the legacy caption from post templates.
-            old.rename(CAPTURE_DIR / f"legacy_file_caption_{time.time_ns()}")
-    marker.write_text("2", encoding="utf-8")
-
-
 def saved_post_slots() -> List[int]:
+    """All numbered folders are posts. Only template_s is a file caption."""
     return sorted({int(folder.name[9:]) for folder in CAPTURE_DIR.glob("template_*")
                    if re.fullmatch(r"template_[1-9][0-9]*", folder.name)
                    and (folder / "message.json").is_file()})
@@ -2369,9 +2355,6 @@ def parse_template_slot(text: str, command: str, default=None):
     if value is None:
         return default
     return "s" if value.lower() == "s" else int(value)
-
-
-migrate_file_template()
 
 
 def load_saved_template(slot: int = TEMPLATE_SLOT):
@@ -4440,9 +4423,8 @@ async def send_templates_archive(message: Message):
         return
     buffer = io.BytesIO()
     with zipfile.ZipFile(buffer, "w", compression=zipfile.ZIP_DEFLATED) as zf:
-        marker = CAPTURE_DIR / ".numbered_templates_v2"
-        if marker.exists():
-            zf.write(marker, marker.relative_to(BASE_DIR))
+        # Backups remain safe to import in older versions that used a marker.
+        zf.writestr("captured_templates/.numbered_templates_v2", "2")
         if VERSION_EMOJI_FILE.is_file():
             zf.write(VERSION_EMOJI_FILE, VERSION_EMOJI_FILE.relative_to(BASE_DIR))
         if FULL_EMOJI_FILE.is_file():
